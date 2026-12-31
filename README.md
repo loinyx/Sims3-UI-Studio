@@ -1,56 +1,145 @@
-# Parece do Jogo: a UI kit for The Sims 3 mods
+# Native Simlish
 
-*"Parece do jogo" is Portuguese for "looks like it belongs in the game".* · [Leia em português](README.pt-BR.md)
+**A UI kit that teaches your AI assistant to speak The Sims 3 like a native.**
 
-A kit that lets an AI assistant design interfaces for The Sims 3 mods **out of the game's own pieces**: its frames, buttons, tabs, colours, fonts and objects, measured from your own copy of the game. You describe what the player should be able to do. You get back five finished designs to choose from.
+You say what the player should be able to do. It asks you a few plain questions, draws finished screens **out of the game's own pieces** (frames, buttons, tabs, colors, fonts and objects, read from your own copy of the game), measures them, has them reviewed, and lets you choose by looking.
 
-![A gym manager screen, with the gym floor, prices, staff and a broken treadmill](docs/imagens/academia-d.png)
+![A corner market: shelves with fruit and vegetables, a cold case, a shopping cart being filled by dragging, a receipt and a checkout counter](docs/images/market-creative.png)
+
+*"A market where I drag items into the cart, in the style of a real store, with walls and everything." That was the whole request.*
+
+**Contents:** [Why](#why-it-exists) · [Like the game or creative](#like-the-game-or-creative) · [Examples](#three-requests-each-solved-both-ways) · [What it asks you](#what-it-asks-you) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Tools](#the-tools) · [Limits](#honest-limits) · [Legal](#legal)
 
 ## Why it exists
 
 I'm tired of seeing new mods come out, each one with its own interface, and nothing matching. One has a flat black window, the next looks like a website, the next is a grey box from another decade. Each may be a great mod. Together, they make the game look like a pile of different programs.
 
-I don't blame modders for that. The Sims 3 never came with a UI kit. Making a screen that fits means digging textures out of the game files, guessing sizes and colours, and learning design on top of learning to mod. Most people understandably skip it.
+I don't blame modders for that. The Sims 3 never came with a UI kit. Making a screen that fits means digging textures out of the game files, guessing sizes and colors, and learning design on top of learning to mod. Most people understandably skip it.
 
 So this kit does that part. **If every mod starts from the same original pieces, mods made by people who never met still match each other, and match the game.**
 
-## Examples
+*Why the name? Simlish is what everybody speaks in the game. A mod's screen should speak it without an accent.*
 
-Both sets below came from short, plain requests. They are **design previews**, not finished mods: nothing here has run inside the game yet. The text is in Portuguese because the requests were.
+## Like the game, or creative
 
-### "A gym: you must join to use the equipment, pay weekly or monthly, and you can run your own"
+Every request can be answered in two ways. The kit does both, and asks which one you want.
 
-| Signing up | A training notebook |
+| | **Like the game** | **Creative** |
+|---|---|---|
+| In one sentence | Nobody can tell it came from a mod | The screen *is* the place or the object of the story |
+| It starts from | The original game screen that does the closest job | The shop, the newsstand, the corkboard: where it would really happen |
+| Frame, buttons, tabs | The game's own, same pieces and sizes | The game's shapes, remade in wood, paper, steel or fabric |
+| How the player learns it | They already know it | They recognize the thing: a cart, a receipt, a price tag |
+| Best for | Screens used many times a day, next to other game panels | A visit, a special moment, the face of your mod |
+| The price you pay | It is less memorable | It takes more of the screen, and fits fewer items |
+
+**What never changes, in either one:** light comes from the top left; close is at the top right and the main action at the bottom right; there is one main action per screen; every button reacts to the mouse; text has room to grow in other languages. That is why a creative screen still feels like an expansion instead of another game.
+
+## Three requests, each solved both ways
+
+These are **design previews**. They have not run inside the game yet. Each folder has the scripts that draw them and a `PROJECT.md` with the reasoning.
+
+### 1. A market where you drag food into the cart
+
+| Like the game | Creative |
 |---|---|
-| ![Membership window with day, weekly and monthly plans](docs/imagens/academia-a.png) | ![Notebook with a membership card and a week of training stamps](docs/imagens/academia-b.png) |
-| **Small notices while you play** | **The whole screen as a row of lockers** |
-| ![Three small windows: use the treadmill, training in progress, treadmill broken](docs/imagens/academia-c.png) | ![Locker room with plans on shelves, towels and juice](docs/imagens/academia-e.png) |
+| ![The game's shop window with food on the left and the cart on the right](docs/images/market-game.png) | ![The inside of a small market](docs/images/market-creative.png) |
+| The game's own **Shop** window: same two panels, same tabs, same item frames. What is new is dragging. The food you pull leaves a faded copy behind, and a dashed area shows where to drop it and what it will add. | There is no window. The **shelves are the list, the cart is the cart, the receipt is the total and the counter is the confirmation**. You see the pile grow, and take something back with the minus on the receipt. |
+| *Choose it for ordering from the phone.* | *Choose it for a trip to the store.* |
 
-The image at the top of this page is the fifth one, for the gym owner.
+Food names and prices come from the game's own `Ingredients` table. [See the files](examples/market)
 
-### "A fishing club: what I've caught, where and with which bait to get the rest, and a weekly tournament"
+### 2. Subscribing to newspapers and magazines
 
-| Close to the original game | Only what's missing in this lake |
+| Like the game | Creative |
 |---|---|
-| ![Grid of 21 fish with silhouettes for the missing ones](docs/imagens/pesca-a.png) | ![Small window with three missing fish and their bait](docs/imagens/pesca-b.png) |
-| **Which fish is bait for which** | **A clubhouse wall with trophies** |
-| ![Chains linking bait to fish](docs/imagens/pesca-c.png) | ![Wooden wall with mounted fish, blackboard and treasure chest](docs/imagens/pesca-d.png) |
+| ![A wide blue window with a list of titles and the details of the chosen one](docs/images/newsstand-game.png) | ![A green street newsstand with six covers, an order slip and a mailbox](docs/images/newsstand-creative.png) |
+| The wide window with the check button, from the **class schedule**. List on the left, the chosen title on the right: what your Sim gets, the day it arrives, and the price by week or by month. | A **street newsstand**. You recognize a magazine by its cover, as in real life. The slip is the form, and mailing it is the confirmation. Titles you already get have a green tag. |
+| *Choose it to compare prices quickly.* | *Choose it to make people want the magazine.* |
 
-![Open fishing journal with a swordfish](docs/imagens/pesca-e.png)
+The covers are drawn from game objects, and their names are ordinary text, so they can be translated. [See the files](examples/newsstand)
 
-The fish, bait, locations and levels come from the game's own data. Some fish names in these previews are translated by hand and don't match the official Portuguese ones.
+### 3. The game's phone, adapted
+
+| Like the game | Creative |
+|---|---|
+| ![The game's smartphone with twelve services and a reminder that the fridge is empty](docs/images/phone-game.png) | ![A phone table next to a corkboard with nine service cards](docs/images/phone-creative.png) |
+| The body is the game's **original smartphone**. The long menu of services became a home screen: each service is one click away. A reminder at the top says what the house needs now. | A **corner of the kitchen**. Each service is a card on the corkboard, with its price in view before you call. What the house needs today is pinned to the right card. |
+| *Choose it for anywhere: it doesn't cover the game.* | *Choose it for the phone at home.* |
+
+The market and the newsstand show up in both phones: screens from one mod family should know each other. [See the files](examples/phone)
+
+### More examples
+
+Two earlier requests, each with five options. Their text is in Portuguese, because the requests were.
+
+<details>
+<summary><b>A gym: join to use the equipment, pay weekly or monthly, or run your own</b></summary>
+
+| | |
+|---|---|
+| ![Membership window with day, weekly and monthly plans](docs/images/gym-a.png) | ![Notebook with a membership card and a week of training stamps](docs/images/gym-b.png) |
+| ![Three small windows: use the treadmill, training in progress, treadmill broken](docs/images/gym-c.png) | ![Locker room with plans on shelves, towels and juice](docs/images/gym-e.png) |
+
+![A gym manager screen with the gym floor, prices, staff and a broken treadmill](docs/images/gym-d.png)
+
+</details>
+
+<details>
+<summary><b>A fishing club: what I've caught, which bait gets the rest, and a weekly tournament</b></summary>
+
+| | |
+|---|---|
+| ![Grid of 21 fish with silhouettes for the missing ones](docs/images/fishing-a.png) | ![Small window with three missing fish and their bait](docs/images/fishing-b.png) |
+| ![Chains linking bait to fish](docs/images/fishing-c.png) | ![Wooden wall with mounted fish, blackboard and treasure chest](docs/images/fishing-d.png) |
+
+![Open fishing journal with a swordfish](docs/images/fishing-e.png)
+
+Some fish names here were translated by hand and don't match the official ones.
+
+</details>
+
+## What it asks you
+
+You don't need to know design words. Questions come in small groups, each with a suggested answer, so **"yes to all" is a valid reply**.
+
+**First, what you will get back**
+
+1. **How many options do you want to see?** 1, 2, 3 or 5.
+2. **In which style?** Like the game, creative, or both to compare.
+3. What will the player be able to do? Tell it like a scene.
+4. Where does it open? Clicking an object, on the phone, a button on screen, or by itself.
+
+**Then, how it is used**
+
+5. Does the player click, drag, or both?
+6. Does the game stop while it is open?
+7. What can never be missing, and what can be hidden?
+8. Can you send a full-screen screenshot of that moment?
+
+**Last, only what matters for your screen**
+
+9. How far may it go from the game's blue?
+10. Which places or objects of the game does it remind you of?
+11. Which expansions may it depend on?
+12. Which languages will it have?
+13. Will other people add content to it later?
+14. Do you want animation and sound?
+15. Do you play with an enlarged interface, or on a small screen?
+
+More options cost more time and more of your AI quota. Two is a good number for a small screen, five for the main screen of a mod.
 
 ## How it works
 
-1. **It measures your game.** The tools read the original layouts and textures from your installation. Colours, sizes and animation timings come from there, not from the AI's memory.
-2. **Every screen starts from a real one.** The AI finds the game screen that does the closest job, opens it piece by piece and builds from those pieces. New parts are drawn in the same materials.
-3. **You get five different ideas, not five colours.** One stays faithful to the game, two rethink the request, one turns the screen into a place or object, and one changes the whole skin to fit the theme. A script rejects ideas whose outlines are too alike.
-4. **Scripts measure the result.** Clipped shadows, crooked icons, low contrast, uneven gaps, text with no room for other languages, buttons that don't react.
-5. **Someone else reviews it.** A separate AI agent that didn't draw the screen looks at enlarged crops and lists defects. The designs are only released when both lists are empty.
-6. **You choose, by looking.** Pick a letter, or mix them: "B with the cart from D".
-7. **Then it becomes a mod.** The guide continues through every situation of the screen, a clickable prototype, a test with someone who never saw it, the code, and a checklist to run inside the game.
+1. **It measures your game.** The tools read the original layouts and textures from your installation. Colors, sizes and animation timings come from there, not from the AI's memory.
+2. **Every screen starts from a real one.** The AI finds the game screen that does the closest job, opens it piece by piece and builds from it. New parts are drawn in the same materials.
+3. **You get different ideas, not different colors.** A script compares the outlines and rejects options that are the same screen dressed differently.
+4. **Scripts measure the result:** clipped shadows, crooked icons, low contrast, uneven gaps, text with no room for other languages, buttons that don't react.
+5. **Someone else reviews it.** An AI agent that didn't draw the screen looks at enlarged crops and lists defects. For the six screens above, the first review found 56. Options are only released when both lists are empty.
+6. **You choose by looking.** Pick a letter, or mix them: "B with the cart from D".
+7. **Then it becomes a mod.** The guide goes on through every situation of the screen, a clickable prototype, a test with someone who never saw it, the code, and a checklist to run inside the game.
 
-You can also bring **a mod that already exists**. The kit redraws its screen while keeping every control the mod's script looks for, and saves it as a new file. If the mod isn't yours, ask its author before publishing.
+**Already have a mod?** The kit can redraw its screen while keeping every control its script looks for, and save it as a new file. If the mod isn't yours, ask its author before publishing.
 
 ## Getting started
 
@@ -67,38 +156,52 @@ You need:
    pip install pillow numpy
    ```
 
-2. Create `ferramentas/jogo.txt` containing only the path to your game, for example `C:\Program Files (x86)\Origin Games\The Sims 3`.
+2. Create `tools/game.txt` containing only the path to your game, for example `C:\Program Files (x86)\Origin Games\The Sims 3`.
 
-3. Check that it can read your game:
+3. Check that it can read your game by drawing one of the examples:
 
    ```
-   python ferramentas/fabrica.py molduras
+   python examples/market/a.py
    ```
 
-   It saves a picture of the original window frames inside the `jogo` folder.
+   Open `examples/market/options/A/drawing.png`. The first run reads the whole game and can take a few minutes; the next ones are fast.
 
 4. Open the folder in your AI assistant and ask:
 
-   > Read all of CLAUDE.md first, and each part of guia/ only when you reach its step. Follow the steps and the checks in validar.py. I want an interface for my mod: [what the player will be able to do]. I don't know design: ask me what you need and show me options as images. Answer in English.
+   > Read all of CLAUDE.md first, and each part of guide/ only when you reach its stage. I want an interface for my mod: [what the player will be able to do]. I don't know design: ask me the questions and show me options as images.
 
-The guide and tool messages are written in Portuguese. AI assistants read them fine and can answer in your language.
+Write in any language: the AI answers in yours.
 
-## What's in here
+**Not happy with something?** Say it your way: "it's crooked", "I don't get this icon", "it looks like a mod". The guide has a chapter that goes from complaints like these to their cause.
 
-| Folder | What it is |
+## The tools
+
+Your AI runs these. You can too: each one prints its commands when you run it alone.
+
+| Tool | What it does |
 |---|---|
-| `CLAUDE.md`, `AGENTS.md` | What the AI reads first |
-| `guia/` | The design guide, split by step so the AI only reads what it needs |
-| `ferramentas/` | Python tools that read the game, build screens and measure them |
-| `exemplo/` | Small samples: a wooden noticeboard screen, and a panel with its code |
-| `REVISOR.md`, `JOGADOR.md`, `JUIZ.md` | Instructions for the reviewer, the test player and the final judge |
+| `ts3.py` | Opens original screens and textures, measures them, finds official names in any language |
+| `objects.py` | Finds and photographs the game's objects, reads its data tables (prices, levels, baits) |
+| `factory.py` | Builds a whole screen from a short description |
+| `assembler.py`, `sculptor.py`, `materials.py`, `controls.py`, `icons.py` | Draw custom scenes: wood, paper, steel, fabric, buttons, sliders and icons |
+| `details.py`, `finish.py`, `check.py` | Measure the drawing and crop every component for review |
+| `validate.py` | The ten gates a screen must pass, from the idea to the test in the game |
+| `behavior.py` | Clickable prototype, motion and code checks |
+| `adapt.py` | Swaps the screen of an existing mod |
+
+| Folder or file | What it is |
+|---|---|
+| `CLAUDE.md`, `AGENTS.md`, `SKILL.md` | What the AI reads first |
+| `guide/` | The design guide, split by stage so the AI only reads what it needs |
+| `examples/` | The three requests above, plus `panel`: a small sample with its code and tests |
+| `REVIEWER.md`, `PLAYER.md`, `JUDGE.md` | Instructions for the reviewer, the test player and the final judge |
 
 ## Honest limits
 
-- **It hasn't been tested inside the game yet.** The previews are drawn outside it, with a lookalike font. Trust them for the design, not for behaviour.
+- **Nothing here has been tested inside the game yet.** The previews are drawn outside it, with a lookalike font. Trust them for the design, not for behavior. Dragging, for example, is drawn but not programmed.
+- Food prices are the game's. Prices of services and subscriptions, and what each magazine gives, are samples.
 - It needs an AI assistant, and five polished options use a good amount of its quota.
 - It makes interfaces. The mod's gameplay is still yours to write.
-- Shadows under objects with a raised base can come out weak in room scenes.
 
 Tried it and something looked wrong? [Open an issue](../../issues) with a picture. "This corner looks odd" is a perfectly good report.
 
@@ -106,4 +209,4 @@ Tried it and something looked wrong? [Open an issue](../../issues) with a pictur
 
 The tools and the guide are under the [MIT License](LICENSE): use them, change them and share them, keeping the credit. It does not cover the EA artwork in the example images.
 
-This is a fan project, not affiliated with or endorsed by Electronic Arts. The Sims is a trademark of Electronic Arts. The repository has no game files: the tools read them from your own copy and keep them in the local `jogo` folder, which you shouldn't publish. The example images show The Sims 3 artwork, which belongs to EA.
+This is a fan project, not affiliated with or endorsed by Electronic Arts. The Sims and Simlish belong to Electronic Arts. The repository has no game files: the tools read them from your own copy and keep them in the local `game` folder, which you shouldn't publish. The example images show The Sims 3 artwork, which belongs to EA.

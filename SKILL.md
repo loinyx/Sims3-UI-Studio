@@ -1,6 +1,6 @@
 ---
-name: interface-ts3
-description: Cria ou refaz interfaces de mods do The Sims 3 com aparência idêntica à do jogo, conduzindo a pessoa por escolhas visuais, medindo as texturas originais e conferindo cor, ícone, estado e animação. Use para painel, janela, aba, botão, ícone ou tela de mod do TS3.
+name: native-simlish
+description: Creates or remakes interfaces for The Sims 3 mods that look like the game's own, or creative ones made from the game's objects. Asks how many options and which style, shows images to choose from, measures the original textures and checks color, icon, state and animation. Use for any panel, window, tab, button, icon or screen of a TS3 mod.
 ---
 
-Leia `CLAUDE.md`, nesta mesma pasta, do começo ao fim antes de qualquer ação, leia cada parte de `guia/` só na etapa dela, e siga as etapas e os portões do validar.py. Os comandos rodam a partir desta pasta.
+Read all of `CLAUDE.md`, in this same folder, before doing anything, start with its opening questions, read each part of `guide/` only at its stage, and follow the stages and gates of validate.py. Commands run from this folder.

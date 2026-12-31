@@ -1,0 +1,50 @@
+NATIVE SIMLISH: INTERFACES FOR THE SIMS 3 MODS, MADE WITH YOUR AI
+
+Tools and a guide for your AI to create screens that look like they came with the game. It measures the
+original textures in your own installation, draws new pieces in the same material, builds the package and checks it.
+
+WHAT YOU NEED
+- The Sims 3 installed (Windows)
+- Python 3.9 or newer, with:   pip install pillow numpy
+- .NET Framework 3.5, to compile the script (in "Turn Windows features on or off")
+- An AI that reads files and runs commands: Claude Code, Codex, Cursor and the like.
+
+START
+1. Unzip it in a folder of yours.
+2. Create the file tools\game.txt with just the path of the game, for example:
+   C:\Program Files (x86)\Origin Games\The Sims 3
+3. Test it, inside the kit folder:
+   python tools/ts3.py dlls
+   python examples/market/a.py
+   Open examples/market/options/A/drawing.png. If the shop is there, everything works.
+   The first run reads the whole game and takes a few minutes. The next ones are fast.
+
+USE IT WITH YOUR AI
+Open the kit folder in your AI and paste this, replacing what is in brackets:
+
+   Read all of CLAUDE.md before starting, and each part of guide/ at its stage.
+   I want an interface for my mod: [what the player will be able to do].
+   The mod files are in [folder]. The game screenshot is in [file].
+   I know nothing about design: ask me the questions and show me options as images.
+
+It asks first: how many options you want (1, 2, 3 or 5), in which style (like the game, creative or both), where the
+screen opens, whether you click or drag, and so on. Every question comes with a suggestion: "yes to all" is enough.
+Then it shows the options, each with a letter. Choose one, mix ("B with the cart from D") or ask for more.
+
+FIX THE SCREEN OF A MOD THAT ALREADY EXISTS
+   Read all of CLAUDE.md. I want this mod's screen to look like the game: [.package file].
+   Do the x-ray, show me how it looks today and then the options.
+The new screen goes into another file and the mod's script stays the same. Someone else's mod? Ask them before publishing.
+
+TIPS
+- You do not need to know the name of things. Say what you feel: "it's crooked", "I don't get this icon".
+- Send game screenshots in PNG, uncropped, at your resolution.
+- Criticize piece by piece, with a cropped image: "this curve", "this color".
+- Replace the "example_" prefix and the 0x7E570000 id range with your own.
+
+To install it as a skill in Claude Code, copy the kit folder to
+   %USERPROFILE%\.claude\skills\native-simlish
+
+NOTICE
+The kit has no EA files. The "game" folder, created on your machine, has EA material: do not publish it.
+The preview uses a similar font; the original one shows up in the game.
