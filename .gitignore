@@ -1,0 +1,19 @@
+# material da EA, extraído da instalação de cada pessoa: nunca publicar
+/jogo/
+*.package
+*.dll
+# o caminho do jogo é de cada máquina
+/ferramentas/jogo.txt
+__pycache__/
+*.pyc
+# imagens geradas pelas ferramentas
+*.png
+!/docs/imagens/*.png
+/exemplo/mural/
+/exemplo/tex/
+# projetos de teste e cópias locais
+/academia/
+/pesca/
+/horta_teste/
+/antes-da-melhoria.zip
+/PROBLEMAS-DO-KIT.md

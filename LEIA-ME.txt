@@ -1,0 +1,67 @@
+PARECE DO JOGO: INTERFACES PARA MODS DO THE SIMS 3, COM IA
+
+Ferramentas e um guia para a sua IA criar painéis com a cara do jogo: ela mede as texturas
+originais na sua instalação, desenha peças novas no mesmo material, monta o pacote e confere.
+
+O QUE PRECISA
+- The Sims 3 instalado (Windows)
+- Python 3.9 ou mais novo, com:   pip install pillow numpy
+- .NET Framework 3.5, para compilar o script (em "Ativar ou desativar recursos do Windows")
+- Uma IA que leia arquivos e rode comandos: Claude Code, Codex, Cursor e parecidos.
+  Num chat comum ela consegue seguir o guia, mas você roda os comandos e envia as imagens.
+
+COMEÇAR
+1. Descompacte numa pasta sua.
+2. Crie o arquivo ferramentas\jogo.txt só com o caminho do jogo, por exemplo:
+   C:\Program Files (x86)\Origin Games\The Sims 3
+3. Teste, dentro da pasta do kit:
+   python ferramentas/ts3.py dlls
+   python exemplo/gerar.py
+   python ferramentas/conferir.py exemplo/ExemploPainel.package
+   Abra a previa.png. Se o painel apareceu, está tudo certo.
+
+USAR COM A IA
+Abra a pasta do kit na sua IA e cole, trocando o que está entre colchetes:
+
+   Leia o CLAUDE.md inteiro antes de começar, cada parte de guia/ na etapa dela, e siga as etapas e os portões do validar.py.
+   Quero uma interface para o meu mod: [o que o jogador vai conseguir fazer].
+   Os arquivos do mod estão em [pasta]. O print do jogo está em [arquivo].
+   Não entendo de design: me faça as perguntas e me mostre opções em imagem.
+
+Ela começa mostrando 5 alternativas prontas, com letras: uma fiel ao jogo, duas que repensam o uso, uma livre e uma
+imersiva, com todas as cores e materiais do tema.
+Escolha uma letra, misture ("a B com o carrinho da D") ou peça mais criativas.
+
+ARRUMAR A TELA DE UM MOD QUE JÁ EXISTE
+   Leia o CLAUDE.md inteiro. Quero deixar a tela deste mod com cara do jogo: [arquivo .package].
+   Faça o raio-x, me mostre como está hoje e depois 5 alternativas.
+A tela nova é gravada em outro arquivo e o script do mod continua o mesmo. Mod de outra pessoa? Peça autorização antes
+de publicar.
+
+O QUE GARANTE A QUALIDADE
+- python ferramentas/fabrica.py molduras     as molduras originais que a fábrica usa para montar telas
+- python ferramentas/validar.py PASTA --ideias    reprova alternativas parecidas ou sem visão do produto
+- python ferramentas/ts3.py caminho Shop      abre uma tela original peça por peça; toda tela nasce de uma
+- python ferramentas/acabamento.py MOD.package    mede sombra, espaço, abas e cores
+- python ferramentas/detalhes.py PASTA        todas as medidas de uma vez; amplia cada detalhe, mede encaixe, estados e cores, e cobra a rodada de
+                                              ajustes: a primeira versão nunca é entregue
+- python ferramentas/contexto.py              os componentes em madeira, papel, couro, latão, fita, pedra e no azul do jogo
+- python ferramentas/validar.py PASTA         dez portões, do desenho ao teste no jogo
+
+O guia tem uma parte curta (CLAUDE.md) e dez partes na pasta guia, lidas só quando chega a hora.
+O Claude Code lê o CLAUDE.md sozinho quando você abre esta pasta. As outras IAs leem o AGENTS.md.
+Você não precisa saber o nome das coisas. Diga o que sente: "tá torto", "não entendi esse ícone".
+
+No Claude Code dá para instalar como skill: copie a pasta do kit para
+   %USERPROFILE%\.claude\skills\interface-ts3
+e peça normalmente uma interface para o seu mod.
+
+DICAS
+- Mande prints do jogo em PNG, sem corte, na sua resolução.
+- Critique pedaço por pedaço, com a imagem recortada: "esta curva", "esta cor", "este ícone".
+- Peça para ela comparar com a original em zoom sempre que algo parecer estranho.
+- Troque o prefixo "exemplo_" e a faixa de ids 0x7E570000 por outros só seus.
+
+AVISO
+O kit não traz arquivos da EA. A pasta "jogo", criada na sua máquina, tem material da EA:
+não a publique. A prévia usa uma fonte parecida; no jogo aparece a fonte original.
