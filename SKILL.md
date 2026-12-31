@@ -1,5 +1,5 @@
 ---
-name: native-simlish
+name: sims3-ui-studio
 description: Creates or remakes interfaces for The Sims 3 mods that look like the game's own, or creative ones made from the game's objects. Asks how many options and which style, shows images to choose from, measures the original textures and checks color, icon, state and animation. Use for any panel, window, tab, button, icon or screen of a TS3 mod.
 ---
 

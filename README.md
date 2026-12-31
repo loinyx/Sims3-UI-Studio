@@ -1,6 +1,6 @@
-# Native Simlish
+# Sims 3 UI Studio
 
-**A UI kit that teaches your AI assistant to speak The Sims 3 like a native.**
+**A UI kit with which your AI assistant builds mod interfaces that look like they shipped with The Sims 3.**
 
 You say what the player should be able to do. It asks you a few plain questions, draws finished screens **out of the game's own pieces** (frames, buttons, tabs, colors, fonts and objects, read from your own copy of the game), measures them, has them reviewed, and lets you choose by looking.
 
@@ -17,8 +17,6 @@ I'm tired of seeing new mods come out, each one with its own interface, and noth
 I don't blame modders for that. The Sims 3 never came with a UI kit. Making a screen that fits means digging textures out of the game files, guessing sizes and colors, and learning design on top of learning to mod. Most people understandably skip it.
 
 So this kit does that part. **If every mod starts from the same original pieces, mods made by people who never met still match each other, and match the game.**
-
-*Why the name? Simlish is what everybody speaks in the game. A mod's screen should speak it without an accent.*
 
 ## Like the game, or creative
 
@@ -222,4 +220,4 @@ Tried it and something looked wrong? [Open an issue](../../issues) with a pictur
 
 The tools and the guide are under the [MIT License](LICENSE): use them, change them and share them, keeping the credit. It does not cover the EA artwork in the example images.
 
-This is a fan project, not affiliated with or endorsed by Electronic Arts. The Sims and Simlish belong to Electronic Arts. The repository has no game files: the tools read them from your own copy and keep them in the local `game` folder, which you shouldn't publish. The example images show The Sims 3 artwork, which belongs to EA.
+This is a fan project, not affiliated with or endorsed by Electronic Arts. The Sims belongs to Electronic Arts. The repository has no game files: the tools read them from your own copy and keep them in the local `game` folder, which you shouldn't publish. The example images show The Sims 3 artwork, which belongs to EA.

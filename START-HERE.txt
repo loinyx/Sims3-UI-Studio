@@ -1,4 +1,4 @@
-NATIVE SIMLISH: INTERFACES FOR THE SIMS 3 MODS, MADE WITH YOUR AI
+SIMS 3 UI STUDIO: INTERFACES FOR THE SIMS 3 MODS, MADE WITH YOUR AI
 
 Tools and a guide for your AI to create screens that look like they came with the game. It measures the
 original textures in your own installation, draws new pieces in the same material, builds the package and checks it.
@@ -43,7 +43,7 @@ TIPS
 - Replace the "example_" prefix and the 0x7E570000 id range with your own.
 
 To install it as a skill in Claude Code, copy the kit folder to
-   %USERPROFILE%\.claude\skills\native-simlish
+   %USERPROFILE%\.claude\skills\sims3-ui-studio
 
 NOTICE
 The kit has no EA files. The "game" folder, created on your machine, has EA material: do not publish it.
