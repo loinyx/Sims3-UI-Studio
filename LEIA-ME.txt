@@ -45,6 +45,9 @@ O QUE GARANTE A QUALIDADE
 - python ferramentas/acabamento.py MOD.package    mede sombra, espaço, abas e cores
 - python ferramentas/detalhes.py PASTA        todas as medidas de uma vez; amplia cada detalhe, mede encaixe, estados e cores, e cobra a rodada de
                                               ajustes: a primeira versão nunca é entregue
+- python ferramentas/ts3.py nome "Goldfish"   o nome oficial em português, para nada ser traduzido de cabeça
+- python ferramentas/ts3.py ajuda fabrica    as funções de uma ferramenta, com os parâmetros
+- python ferramentas/objetos.py tabela Fishing    os dados do jogo (preço, nível, isca), para o conteúdo ser verdadeiro
 - python ferramentas/contexto.py              os componentes em madeira, papel, couro, latão, fita, pedra e no azul do jogo
 - python ferramentas/validar.py PASTA         dez portões, do desenho ao teste no jogo
 

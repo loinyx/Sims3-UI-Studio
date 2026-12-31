@@ -93,7 +93,7 @@ class NaoCabe(SystemExit): pass
 _F = {}
 def foto(q, lado, cor=(16, 22, 46)):
     """(imagem com a sombra no chão, máscara só do objeto)"""
-    import hashlib, pickle; p = ts3.saida('fotos', 'cache', hashlib.md5(repr((q, lado, cor, os.path.getmtime(q) if os.path.exists(q) else 0)).encode()).hexdigest())      # desenhar um modelo leva segundos: fica guardado
+    import hashlib, pickle; p = ts3.saida('fotos', 'cache', hashlib.md5(repr((3, q, lado, cor, os.path.getmtime(q) if os.path.exists(q) else 0)).encode()).hexdigest())      # desenhar um modelo leva segundos: fica guardado
     if (q, lado, cor) not in _F and os.path.exists(p): _F[q, lado, cor] = pickle.load(open(p, 'rb'))
     if (q, lado, cor) not in _F:
         if q.startswith('objeto:'):
@@ -121,7 +121,7 @@ class TelaPronta(Cena):
         """Foto com sombra de contato, numa janela só. Todas com o mesmo peso para o olho: a fina cresce, a cheia encolhe.
         pe=True apoia no pé da área (grade); False centra na altura (linha de lista)."""
         cor = tuple(int(v * .5) for v in hx(s.t['letra'])); g, liso = foto(q, round(max(w, h)), cor); so = liso.point(lambda v: 255 * (v > 40)); b = so.getbbox(); bw, bh = b[2] - b[0], b[3] - b[1]; cheio = (np.asarray(so) > 0).sum() / (bw * bh)
-        pe_ = max(4, h * .07); z = min((w - 4) / bw, (h - 4 - (pe_ if pe else 0)) / bh, .76 * (w * h) ** .5 / (bw * bh * cheio) ** .5); m = 8 + round(max(w, h) * .12); L = (round(w) + 2 * m, round(h) + 2 * m)      # m = folga para a sombra acabar dentro da imagem
+        gb = g.getchannel('A').point(lambda v: 255 * (v > 24)).getbbox(); cai = max(0, gb[3] - b[3]) if pe else 0; pe_ = max(4, h * .07); z = min((h - 6) / (bh + cai), (w - 4) / bw, (h - 4 - (pe_ if pe else 0)) / bh, .76 * (w * h) ** .5 / (bw * bh * cheio) ** .5); pe_ = max(pe_, cai * z + 2); m = 8 + round(max(w, h) * .12); L = (round(w) + 2 * m, round(h) + 2 * m)      # m = folga para a sombra acabar dentro da imagem
         im = g.resize((round(g.width * z), round(g.height * z)), Image.LANCZOS); t = Image.new('RGBA', L); cy = L[1] - m - pe_ - bh * z / 2 if pe else L[1] / 2; t.paste(im, (round(L[0] / 2 - (b[0] + b[2]) / 2 * z), round(cy - (b[1] + b[3]) / 2 * z)))
         if falta:      # silhueta cheia, sem sombra: some o detalhe, fica o convite
             a = Image.new('L', L); z_ = liso.resize(im.size, Image.LANCZOS); a.paste(z_, (round(L[0] / 2 - (b[0] + b[2]) / 2 * z), round(cy - (b[1] + b[3]) / 2 * z))); t = Image.new('RGBA', L, tuple(int(v) for v in hx(s.t['suave']) * .45 + hx(s.t['vazia']) * .55) + (255,)); t.putalpha(a)
@@ -156,7 +156,7 @@ class TelaPronta(Cena):
     def b_coluna(s, b, x, y, w, h): s.coluna(b['blocos'], x, y, w, h)
     def b_linha(s, b, x, y, w, h):
         P = b.get('pesos', [1] * len(b['blocos'])); u = (w - 14 * (len(P) - 1)) / sum(P)
-        for q, p in zip(b['blocos'], P): n = s.natural(q, u * p); s.poe(q, x, y + ((h - n) / 2 if n and h > n else 0), u * p, n or h); x += u * p + 14
+        for q, p in zip(b['blocos'], P): n = s.natural(q, u * p); d = 31 if not n and q['tipo'] in ('ficha', 'grade', 'lista', 'cartaz') and any(v['tipo'] == 'abas' for v in b['blocos']) else 0; s.poe({**q, 'relevo': True} if d and q['tipo'] == 'ficha' else q, x, y + d + ((h - n) / 2 if n and h > n else 0), u * p, n or h - d); x += u * p + 14      # d = altura das abas
     def b_titulo(s, b, x, y, w, h):
         if b.get('foto'): s.peca('5f5a0e99', x, y + 1, 54, 54, s.t['folha']); s.objeto(b.get('nome', 'titulo') + '.foto', b['foto'], x + 7, y + 8, 40, 40, False); s.det[-2]['dentro'] = s.det[-1]['area']; x += 64; w -= 64
         f = next((f for f in (15, 13, 12) if cabe(b['texto'], f, w, 1)), None)
@@ -198,7 +198,12 @@ class TelaPronta(Cena):
             nl = max(linhas(i.get('nome', ''), f, tw) for i in I); tx = alt(f, nl) + (alt(10) if any(i.get('valor') or i.get('sub') for i in I) else 0) + (14 if any('nota' in i for i in I) else 0); fh = ch - tx - 18
             if fh < 34 or any(mede(i.get('sub', ''), 9) * FOLGA + mede(i.get('valor', ''), 11) + 8 > tw for i in I): continue
             op.append((abs(np.log((cw / ch))) + (r * c - n) * .06, c, r, cw, ch, f, nl, fh))
-        if not op: raise NaoCabe(f'{n} itens não cabem legíveis em {w}x{h}: mostre menos com "mais": true, use "lista", ou aumente a parte')
+        if not op:
+            C = []
+            for c in ([b['colunas']] if b.get('colunas') else range(1, 9)):
+                f = next((f for f in (11, 10, 9) if all(cabe(i.get('nome', ''), f, (W - 8) // c - 24, 2) for i in I)), None)
+                if f: C.append((-(-n // c) * (alt(f, max(linhas(i.get('nome', ''), f, (W - 8) // c - 24) for i in I)) + (alt(10) if any(i.get('valor') or i.get('sub') for i in I) else 0) + (14 if any('nota' in i for i in I) else 0) + 53) + 8, c))
+            C = [q for q in C if q[0] > h]; raise NaoCabe(f'{n} itens não cabem legíveis em {w}x{h}: ' + (f'com {min(C)[1]} colunas a grade pede {min(C)[0]} de altura (faltam {min(C)[0] - h}); aumente "h" da parte ou mostre menos itens' if C else 'nomes ou valores não cabem nesta largura: menos colunas, parte mais larga ou "lista"'))
         _, c, r, cw, ch, f, nl, fh = min(op); fh = min(fh, cw * .85); sob = (ch - 18 - fh - alt(f, nl) - (alt(10) if any(i.get('valor') or i.get('sub') for i in I) else 0) - (14 if any('nota' in i for i in I) else 0)) / 2; dx = (W - c * cw) // 2; dy = (h - r * ch) // 2; N = b['nome']
         for k, i in enumerate(I):
             X, Y = x + dx + k % c * cw, y + dy + k // c * ch; q = f'{N}.{k}'; s._marca(q + '.marca', X + 2, Y + 2, cw - 4, ch - 4, i.get('marcado')); na = max(linhas(v.get('nome', ''), f, cw - 24) for v in I[k // c * c:k // c * c + c]); T = Y + 7 + sob + (alt(f, nl) - alt(f, na)) / 2      # na = linhas do nome nesta fila: fila de nome curto não abre buraco
@@ -240,11 +245,11 @@ class TelaPronta(Cena):
             if k == 'nome' and 'nota' in i: s.estrelas(q + '.nota', i['nota'], X + (0 if deitado else (tw - 80) / 2), Y, 14); Y += 24
     def b_ficha(s, b, x, y, w, h):
         """Folha com um item: foto, nome, linhas de rótulo e valor, e o número que importa no pé."""
-        i, q, L, tt = b['item'], b['nome'], b.get('linhas', []), b.get('total'); s.peca('766f8cac', x, y, w, h, s.t['folha'] and TONS_CLARO(s.t)); X, W = x + 14, w - 28
+        i, q, L, tt = b['item'], b['nome'], b.get('linhas', []), b.get('total'); s.peca('1d22a854', x, y, w, h, s.t['folha']) if b.get('relevo') else s.peca('766f8cac', x, y, w, h, s.t['folha'] and TONS_CLARO(s.t)); X, W = x + 14, w - 28
         f = next((f for f in (15, 13, 12, 11) if cabe(i['nome'], f, W, 2)), None); fv = next((v for v in (15, 13, 12, 11) if tt and cabe(tt[1], v, W, 1)), 11)
         ruim = next((r for r in L if (mede(r[0], 10) + mede(r[1], 11)) * FOLGA + 10 > W), None)
-        if not f or ruim: raise NaoCabe(f'a ficha tem {w} de largura e "{" ".join(ruim) if ruim else i["nome"]}" não cabe com folga: alargue a parte (ou "pesos") ou encurte')
-        hn = alt(f, linhas(i['nome'], f, W)); hs = alt(10) if i.get('sub') else 0; ht = alt(10) + alt(fv) + 14 if tt else 0; rl = 30; fh = min(h - 28 - hn - hs - rl * len(L) - ht - 14, W * .85)
+        if not f or ruim: raise NaoCabe(f'a ficha tem {w} de largura e "{" ".join(ruim) if ruim else i["nome"]}" não cabe com folga' + (f' (precisa de {(mede(ruim[0], 10) + mede(ruim[1], 11)) * FOLGA + 39:.0f})' if ruim else '') + ': alargue a parte (ou "pesos") ou encurte')
+        hn = alt(f, linhas(i['nome'], f, W)); hs = alt(10) if i.get('sub') else 0; ht = alt(10) + alt(fv) + 14 if tt else 0; rl = 30; fh = min(h - 28 - hn - hs - rl * len(L) - ht - 14, W * .85); bx = foto(i['foto'], 200, tuple(int(v * .5) for v in hx(s.t['letra'])))[1].point(lambda v: 255 * (v > 40)).getbbox(); fh = max(min(fh, 60), min(fh, W * (bx[3] - bx[1]) / (bx[2] - bx[0]) * 1.15 + 16))      # objeto deitado não deixa buraco em cima
         if fh < 60: raise NaoCabe(f'faltam {60 - fh:.0f} de altura na ficha: aumente "h" ou tire uma linha')
         sobra = h - 28 - fh - 14 - hn - hs - rl * len(L) - ht; Y = y + 14 + sobra / 3; lf = min(W, fh * 1.3); s.objeto(q + '.foto', i['foto'], X + (W - lf) / 2, Y, lf, fh, falta=i.get('falta')); Y += fh + 14
         s.escreve(q + '.nome', X, Y, W, hn, i['nome'], f, 'c'); Y += hn
@@ -304,6 +309,10 @@ def teste():
         for m, B in (('janela', [{'tipo': 'titulo', 'texto': 'Horta'}, {'tipo': 'lista', 'nome': 'p', 'itens': I[:4]}, {'tipo': 'botoes', 'botoes': [{'nome': 'b', 'texto': 'Plantar', 'principal': True}]}]), ('janela', [{'tipo': 'ficha', 'nome': 'f', 'item': {'foto': 'objeto:apple#foodWhole', 'nome': 'Maçã', 'falta': True}, 'linhas': [['Raridade', 'Incomum'], ['Cada um', '§9']], 'total': ['Vale', '§27 a §45']}]), ('lateral', [{'tipo': 'grade', 'nome': 'p', 'itens': I[:4], 'mais': 40}])):
             with tempfile.TemporaryDirectory() as d:
                 c = monta({'nome': 'teste', 'tema': t, 'partes': [{'moldura': m, 'blocos': B}]}, d); r = conferir.abrir(os.path.join(d, 'desenho.package')); v = conferir.erros(r) + [a for a in conferir.avisos(r) if 'paleta' not in a and 'painéis do jogo não usam' not in a] + acabamento.acabamento(r); assert not v, (m, t, v)
+    import objetos; g = np.asarray(objetos.no_chao('apple#foodWhole', 256, inclina=35)[0].getchannel('A')); assert max(g[0].max(), g[-1].max()) < 24, 'sombra cortada na borda da foto'
+    for w in range(300, 420, 12):      # nome no limite da largura: nunca pode virar defeito que a própria fábrica criou
+        with tempfile.TemporaryDirectory() as d:
+            monta({'nome': 'limite', 'partes': [{'moldura': 'janela', 'w': w + 60, 'h': 420, 'blocos': [{'tipo': 'grade', 'nome': 'p', 'colunas': 2, 'itens': [{'nome': n, 'valor': '§18 a §54'} for n in ('Fruta Flambada', 'Fruto da Vida', 'Uva', 'Alho')]}]}]}, d); r = [x for x in acabamento.espaco(conferir.abrir(os.path.join(d, 'desenho.package'))) if 'encostam' in x or 'mesma linha' in x]; assert not r, (w, r)
     try: TelaPronta('x', tempfile.gettempdir(), 90, 90).b_grade({'nome': 'p', 'itens': I}, 0, 0, 90, 90); assert 0
     except NaoCabe: pass
     print('fábrica em ordem')

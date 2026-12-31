@@ -143,7 +143,8 @@ def nomes(ingles, idioma='pt'):
         for k, v in A.items():
             if k in B and len(v) < 60 and B[k].strip() and B[k] not in T.setdefault(v.strip().lower(), []): T[v.strip().lower()].append(B[k])
         with open(c, 'wb') as f: pickle.dump(T, f)
-    return {n: T.get(n.strip().lower(), []) for n in ingles}, T
+    f = lambda n: next((T[q] for q in (n, n[:-1] if n.endswith('s') else n, n[:-2] if n.endswith('es') else n, n + 's') if q in T), [])
+    return {n: f(n.strip().lower()) for n in ingles}, T
 
 def ajuda(modulo):
     """Todas as funções de uma ferramenta, com os parâmetros e a primeira linha do que fazem, sem abrir o código."""

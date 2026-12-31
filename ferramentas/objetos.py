@@ -205,8 +205,10 @@ def foto(nome, lado=256, giro=-28, inclina=24, luz=1.0, margem=.04):
 
 def no_chao(nome, lado=256, luz=1.05, cor=(16, 22, 46), giro=-28, inclina=24):
     """(foto com a sombra que o próprio modelo faz no chão, máscara só do objeto). É o que assenta: a sombra tem a forma da base dele."""
-    from PIL import ImageChops, ImageFilter
-    P = malhas(nome); R = _gira(0, inclina) @ _gira(giro); V = np.vstack([q['pos'][q['tri'].ravel()] for q in P]); chao, alto = V[:, 1].min(), np.ptp(V[:, 1]); U = V @ R.T; mn, mx = U.min(0)[:2], U.max(0)[:2]; m = (mn + mx) / 2; r = (mx - mn).max() * .64; Q = (*(m - r), *(m + r)); F = []
+    from PIL import ImageFilter
+    def anda(s, x, y): t = Image.new('L', s.size); t.paste(s, (x, y)); return t      # o que sai de um lado não volta pelo outro
+    P = malhas(nome); R = _gira(0, inclina) @ _gira(giro); V = np.vstack([q['pos'][q['tri'].ravel()] for q in P]); chao, alto = V[:, 1].min(), np.ptp(V[:, 1]); B = V[V[:, 1] < chao + .12 * alto].copy(); B[:, 1] = chao; U = np.vstack([V, B]) @ R.T; mn, mx = U.min(0)[:2], U.max(0)[:2]; m = (mn + mx) / 2; r = (mx - mn).max() * .72;      # a sombra no chão também entra no quadro
+    Q = (*(m - r), *(m + r)); F = []
     for q in P:
         t = q['tri'][(q['pos'][q['tri']][:, :, 1] < chao + .12 * alto).any(1)]
         if len(t): z = dict(q); z['pos'] = q['pos'].copy(); z['pos'][:, 1] = chao; z['tri'] = t; z['tex'] = Image.new('RGBA', (4, 4), (0, 0, 0, 255)); F.append(z)
@@ -215,7 +217,7 @@ def no_chao(nome, lado=256, luz=1.05, cor=(16, 22, 46), giro=-28, inclina=24):
         a = np.asarray(im).astype(float); v = a[a[..., 3] > 200][:, :3] @ [.299, .587, .114]; k = float(np.percentile(v, 80)) if len(v) else 200
         if k < 105: im = retrato(P, lado, giro, inclina, luz * min(1.5, 105 / max(k, 1)), quadro=Q)
     g = im.copy()
-    if F: s = retrato(F, lado, giro, inclina, quadro=Q).getchannel('A'); a = sum(k * np.asarray(ImageChops.offset(s, round(lado * d), round(lado * d * 1.1)).filter(ImageFilter.GaussianBlur(lado * b)), float) for k, d, b in ((.5, .006, .012), (.38, .02, .035))); g = Image.fromarray(np.dstack([np.full(a.shape, v) for v in cor] + [np.clip(a, 0, 255)]).astype(np.uint8), 'RGBA'); g.alpha_composite(im)
+    if F: s = retrato(F, lado, giro, inclina, quadro=Q).getchannel('A'); a = sum(k * np.asarray(anda(s, round(lado * d), round(lado * d * 1.1)).filter(ImageFilter.GaussianBlur(lado * b)), float) for k, d, b in ((.5, .006, .012), (.38, .02, .035))); g = Image.fromarray(np.dstack([np.full(a.shape, v) for v in cor] + [np.clip(a, 0, 255)]).astype(np.uint8), 'RGBA'); g.alpha_composite(im)
     return g, im.getchannel('A')
 
 def tamanho(nome):
@@ -307,7 +309,7 @@ def pose(n):
     """'FishTuna@-90/6' -> (nome, giro, inclinação)."""
     n, _, z = n.partition('@'); z = [float(v) for v in z.split('/')] if z else [-28, 24]; return n, z[0], (z + [24])[1]
 def _segura(a):
-    try: q = pose(a[0]); f = foto(q[0], a[1], *q[1:]); a = (q[0], a[1]); return a[0], 'sai cinza, sem cor gravada no modelo: escolha outro objeto' if a[0].split('#')[0].split(':')[0] in SEM_COR else f
+    try: q = pose(a[0]); f = foto(q[0], a[1], *q[1:]); return a[0], 'sai cinza, sem cor gravada no modelo: escolha outro objeto' if q[0].split('#')[0].split(':')[0] in SEM_COR else f
     except Exception as e: return a[0], str(e)
 def folha(nomes, lado=160, colunas=8):
     indice()
@@ -338,5 +340,8 @@ if __name__ == '__main__':
         if not tabela(a[0]): b = dados(ts3.XML, ts3.fnv64(a[0])); q = a[0].lower()[:4]; sys.exit(f'"{a[0]}" ' + ('existe, mas não tem linhas' if b else 'não é uma tabela do jogo') + '. Parecidas: ' + (', '.join(n for n in sorted({indice()[0].get(k[2], '') for k in indice()[1] if k[0] == ts3.XML}) if q in n.lower() and tabela(n)) or 'nenhuma') + '. Tente também a atividade em vez do objeto (Fishing, não Fish)')
         ver = next((f[4:].split(',') for f in a[1:] if f.startswith('ver=')), None); L = tabela(a[0], [f.split('=', 1) for f in a[1:] if not f.startswith('ver=')])
         if not ver and len(L) > 3: print(f'{len(L)} linhas. Colunas: ' + ', '.join(dict.fromkeys(k for l in L for k in l)) + '\nTodas as linhas, só o que interessa: ver=Coluna,Coluna\nAmostra:'); L = L[:3]
-        for l in L: print(' | '.join('%s=%s' % (k, v.strip()[:120]) for k, v in l.items() if v.strip() and (not ver or k in ver)))
+        falta = [k for k in ver or [] if not any(k in l for l in L)]; falta and print('coluna que não existe: ' + ', '.join(falta)); tem = {indice()[0][i].lower() for i in indice()[2] if i in indice()[0]}
+        for l in L:      # a tabela traz conteúdo de expansões que podem não estar instaladas
+            m = [v.strip() for k, v in l.items() if k.lower().startswith('model') and v.strip() and v.strip().split('#')[0].lower() not in tem]
+            print(' | '.join('%s=%s' % (k, v.strip()[:120] or '(vazio)') for k, v in l.items() if (k in ver if ver else v.strip())) + (f' | SEM MODELO INSTALADO: {m[0]}' if m else ''))
     else: print(__doc__)

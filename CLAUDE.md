@@ -17,7 +17,7 @@ Vale para qualquer pedido, mesmo com pressa. Se a pessoa pedir para pular uma, e
 5. **Ver antes de falar.** Depois de cada mudança, gere a imagem, abra e olhe em tamanho real e com `--lupa`. Você não pode dizer "igual", "pronto" ou "perfeito" sobre algo que não olhou.
 6. **Todos os estados existem.** Normal, mouse em cima, apertado, desligado, marcado, vazio, cheio, texto longo, painel oculto.
 7. **`validar.py` manda.** Portão reprovado se resolve no desenho. Nunca edite o validador, nunca escreva nota ou teste que não aconteceu, nunca aceite um aviso só para passar.
-8. **Nada de C# antes do desenho aprovado.** Texturas e layout vêm primeiro (`gerar.py --desenho`). A pessoa escolhe olhando uma imagem, nunca lendo uma descrição.
+8. **Nada de C# antes do desenho aprovado.** Texturas e layout vêm primeiro (a fábrica ou o montador; no exemplo, `python exemplo/gerar.py --desenho`). A pessoa escolhe olhando uma imagem, nunca lendo uma descrição.
 9. **Verdade sobre testes.** Só o jogo confirma. Diga sempre o que foi visto no jogo, o que foi visto só em imagem e o que não foi testado.
 10. **Defeito que você sabe apontar não se entrega.** Se dá para escrever "ainda acho feio…", ainda não acabou: corrija ou tire a peça. Só se mostra o que o validador põe em `entrega/`, e ele só cria essa pasta com zero defeito medido e zero defeito visto pelo revisor (`REVISOR.md`). Sem exceção por prazo, por ser rascunho ou por ser "só uma alternativa".
 11. **A primeira versão nunca é a final.** Toda tela passa pela rodada de ajustes: UI, UX, hierarquia, espaçamento, diagramação, profundidade e integração, uma por uma, com antes e depois (seção 2, "A rodada de ajustes"). Vale para a alternativa, para a letra escolhida e para mod adaptado.
@@ -51,7 +51,7 @@ O gasto está em refazer, em reler e em abrir imagem. No teste do clube de pesca
 
 1. **Descreva antes de desenhar.** Lista, coleção, cartaz, agenda, botões e abas saem de um JSON de poucas linhas com `fabrica.py`, já alinhados, com folga e estados certos. Escreva Python só para o que ela não faz: o cenário e o gesto central.
 2. **Resolva a planta em caixas cinza e meça as cinco na primeira versão, ainda sem acabamento:** `python ferramentas/detalhes.py PASTA/alternativas/A PASTA/alternativas/B ...` Elas rodam juntas, e a lista já diz quais têm **o mesmo contorno**. Trocar a estrutura agora é barato; depois da revisão custa a letra inteira. Até 1024x720 por tela.
-3. **Zere a lista antes de olhar**, corrigindo tudo de uma vez. "... e mais N como estes" é uma causa só.
+3. **Zere a lista antes de olhar**, corrigindo tudo de uma vez. A mesma linha voltou duas vezes? Abra a imagem naquele ponto: a causa pode ser outra. "... e mais N como estes" é uma causa só.
 4. **Abra uma imagem por volta:** `desenho.png`. Lupa, só no ponto que mudou.
 5. **Só chame o revisor com a lista zerada, `ajustes.json` cheio e o seu próprio olhar feito.** Um por letra, sempre o mesmo, até o fim. Diga a ele só a pasta e o que mudou; da segunda volta em diante ele lê só os recortes novos.
 6. **Corrigiu um ponto? Olhe os vizinhos dele** antes de devolver. Descer uma faixa encosta no botão de baixo: foi assim que nasceram as voltas extras.
@@ -158,7 +158,7 @@ Rode o validador ao fim de **cada** etapa. Até a escolha, com `--ideias`; depoi
 
 ### A rodada de ajustes (obrigatória)
 
-Montou a primeira versão? Ela é o ponto de partida. `detalhes.py` guarda a versão em `rodadas/1.png` e cria `ajustes.json`, com a pergunta de cada uma das sete áreas: UI, UX, hierarquia, espaçamento, diagramação, profundidade e integração. Olhe a imagem uma vez por área e escreva `vi` (o que está errado, com lugar e medida) e `mudei` (o que fez, ou a medida que prova que estava certo). O conserto comum de cada área está em `guia/6-provar.md`. Mostre à pessoa o antes e o depois.
+Montou a primeira versão? Ela é o ponto de partida. `detalhes.py` guarda a versão em `rodadas/1.png` e cria `ajustes.json`, com a pergunta e o conserto comum de cada uma das sete áreas: UI, UX, hierarquia, espaçamento, diagramação, profundidade e integração. Olhe a imagem uma vez por área e escreva `vi` (o que está errado, com lugar e medida) e `mudei` (o que fez, ou a medida que prova que estava certo). Mostre à pessoa o antes e o depois.
 
 ## 3 e 4. O que nunca muda, e a coerência
 

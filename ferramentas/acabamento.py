@@ -110,7 +110,7 @@ def espaco(rec):
         for o, n, x, y, w, h, id in T:
             s = ts3.prop(o, 'Caption').get('value'); pt = conferir.PT.get(int(ts3.prop(o, 'TextFont').get('value'), 0), 12); l = conferir._fonte(pt).getlength(s) + 8; a = ts3.prop(o, 'HorizontalAlign').get('value')
             X, W = (x - 2, w + 4) if l > w or a not in ('1', '2', '4') else ({'1': x - 2, '2': x + w - l + 2, '4': x + (w - l) / 2}[a], l)      # só a própria linha: a caixa folgada pode cobrir a letra do vizinho
-            q = tinta(im, sem, X, y - 2, W, h + 4); s = s[:18]
+            H = min(h + 4, len(conferir.quebra(s, conferir._fonte(pt), w)) * pt * 1.6 + 6); q = tinta(im, sem, X, y + h / 2 - H / 2, W, H); s = s[:18]      # nem a linha de cima ou de baixo
             if not q: continue
             K.append((q, s, h, ts3.prop(o, 'TextFont').get('value')))
             for bo, _, bx, by, bw, bh, bid in B:      # texto dentro de botão: respiro e centro

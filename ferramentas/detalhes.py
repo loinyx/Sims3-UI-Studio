@@ -193,6 +193,8 @@ def marca(pasta): return hashlib.sha1(np.asarray(Image.open(os.path.join(pasta, 
 def _le(pasta, n, p): f = os.path.join(pasta, n); return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else p
 AREAS = {'ui': 'as peças são do mesmo mundo e os estados aparecem', 'ux': 'dá para entender, agir, voltar atrás e fechar', 'hierarquia': 'o que o olho vê primeiro, segundo e terceiro', 'espacamento': 'margens e vãos iguais entre irmãos, ar em volta do texto',
          'diagramacao': 'colunas, linhas de base e bordas que se alinham, nenhum vazio sem função', 'profundidade': 'o que é rebaixo, o que é plano e o que está na frente, com uma luz só', 'integracao': 'nada parece pousado por cima; cabe junto das telas do jogo que ficam abertas'}
+CONSERTO = {'ui': 'trocar a peça pelo componente do material da cena', 'ux': 'palavra mais clara, tirar uma escolha, mostrar o resultado antes de confirmar', 'hierarquia': 'aumentar o 1º, baixar o contraste do 3º; nunca aumentar tudo', 'espacamento': '4 a 8 dentro do grupo, 12 a 20 entre grupos, a mesma margem dos quatro lados',
+            'diagramacao': 'puxar tudo para as mesmas 2 ou 3 linhas verticais', 'profundidade': 'botão no berço, foto com a sombra do modelo, item marcado mais alto', 'integracao': 'seguir a curva e a borda do vizinho, repetir o material, a letra e o X dele'}
 def hierarquia(rec):
     """Poucos tamanhos de letra, um maior que manda, e bordas que quase se alinham."""
     from validar import visiveis
@@ -206,8 +208,8 @@ def hierarquia(rec):
     return r
 def rodada(pasta):
     """Guarda cada versão da imagem em rodadas/N.png, para a rodada de ajustes ter antes e depois."""
-    d = os.path.join(pasta, 'rodadas'); os.makedirs(d, exist_ok=True); L = sorted(os.listdir(d), key=lambda f: int(f[:-4])); im = Image.open(os.path.join(pasta, 'desenho.png')).convert('RGB')
-    if not L or np.asarray(Image.open(os.path.join(d, L[-1]))).tobytes() != np.asarray(im).tobytes(): im.save(os.path.join(d, f'{len(L) + 1}.png'))
+    d = os.path.join(pasta, 'rodadas'); os.makedirs(d, exist_ok=True); L = sorted(os.listdir(d), key=lambda f: int(f[:-4])); im = Image.open(os.path.join(pasta, 'desenho.png')).convert('RGB'); [os.remove(os.path.join(d, f)) for f in L[1:-7]]      # a primeira e as últimas bastam
+    if not L or np.asarray(Image.open(os.path.join(d, L[-1]))).tobytes() != np.asarray(im).tobytes(): im.save(os.path.join(d, f'{int(L[-1][:-4]) + 1 if L else 1}.png'))
 def ajustes(pasta):
     """A primeira versão nunca é a final: cada área é revista e a imagem precisa ter mudado de verdade."""
     d = os.path.join(pasta, 'rodadas'); L = sorted(os.listdir(d), key=lambda f: int(f[:-4])) if os.path.isdir(d) else []; r = []; j = _le(pasta, 'ajustes.json', {}); a, b = (Image.open(os.path.join(d, L[0])), Image.open(os.path.join(pasta, 'desenho.png')).convert('RGB')) if L else (None, None)
@@ -250,7 +252,9 @@ if __name__ == '__main__':
     import glob, subprocess
     if len(a) > 1:      # várias letras ao mesmo tempo
         P = [(p, subprocess.Popen([sys.executable, __file__, p], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')) for p in a]; [print(f'== {p}\n{q.communicate()[0].strip()}') for p, q in P]; sys.exit(max(q.returncode for _, q in P))
-    p = a[0]; rec = conferir.abrir(next(iter(glob.glob(os.path.join(p, '*.package'))))); m = _le(p, 'montagem.json', []); im = Image.open(os.path.join(p, 'desenho.png')).convert('RGB'); velho = _le(p, 'detalhes.json', {}); C = velho.get('recortes', {}); V = velho.get('feitio', {}); sumir = velho.get('defeitos', []) if str(velho.get('quem', '')).strip() else list(dict.fromkeys(velho.get('conferir se sumiram', []) + velho.get('defeitos', []))); achados = {q for d in velho.get('defeitos', []) for q in re.findall(r'\d+', str(d))}
+    p = a[0]
+    if not glob.glob(os.path.join(p, '*.package')): sys.exit(f'{p} não tem desenho.package: gere a tela antes (fábrica ou montador)')
+    rec = conferir.abrir(next(iter(glob.glob(os.path.join(p, '*.package'))))); m = _le(p, 'montagem.json', []); im = Image.open(os.path.join(p, 'desenho.png')).convert('RGB'); velho = _le(p, 'detalhes.json', {}); C = velho.get('recortes', {}); V = velho.get('feitio', {}); sumir = velho.get('defeitos', []) if str(velho.get('quem', '')).strip() else list(dict.fromkeys(velho.get('conferir se sumiram', []) + velho.get('defeitos', []))); achados = {q for d in velho.get('defeitos', []) for q in re.findall(r'\d+', str(d))}
     dito = {**velho.get('memoria', {}), **{h: C[i] for i, h in V.items() if i != '1' and i not in achados and len(str(C.get(i, '')).strip()) >= 25}}; igual = lambda i, h: i > 1 and h in dito      # a tela inteira e tudo o que teve defeito são sempre olhados de novo
     if velho.get('imagem') == marca(p) and (V or any(map(str.strip, map(str, C.values())))):      # a mesma imagem: a revisão que já existe não se toca
         S, N = [], []; f = sum(len(str(v).strip()) < 25 for v in C.values()); print(f'imagem igual à da última vez; {f} recortes ainda sem comentário')
@@ -259,7 +263,7 @@ if __name__ == '__main__':
         S, N = lupa(im, alvos(rec, m), est=estados(rec), so=lambda i, h: not igual(i, h)); novos = [i for i, h in enumerate(N, 1) if not igual(i, h)]
         json.dump({'imagem': marca(p), 'quem': '', 'rever': novos, 'conferir se sumiram': sumir, 'recortes': {str(i): dito[h] if i not in novos else '' for i, h in enumerate(N, 1)}, 'defeitos': [], 'feitio': {str(i): h for i, h in enumerate(N, 1)}, 'memoria': dito}, open(os.path.join(p, 'detalhes.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
         [os.remove(f) for f in glob.glob(os.path.join(p, 'lupa_*.png'))]; [s.save(os.path.join(p, f'lupa_{i}.png')) for i, s in enumerate(S, 1)]; print(f'{len(S)} folhas lupa_N.png com {len(novos)} de {len(N)} recortes para rever')
-    rodada(p); os.path.exists(os.path.join(p, 'ajustes.json')) or json.dump({k: {'pergunta': q, 'vi': '', 'mudei': ''} for k, q in AREAS.items()}, open(os.path.join(p, 'ajustes.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    rodada(p); os.path.exists(os.path.join(p, 'ajustes.json')) or json.dump({k: {'pergunta': q, 'conserto comum': CONSERTO[k], 'vi': '', 'mudei': ''} for k, q in AREAS.items()}, open(os.path.join(p, 'ajustes.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     import acabamento, validar
     md = next((open(q, encoding='utf-8').read() for q in (os.path.join(p, *k, 'PROJETO.md') for k in ((), ('..', '..'))) if os.path.exists(q)), ''); q = re.search(r'^[-*\s]*referência de cor:\s*(.+)$', md, re.M | re.I); conferir.REFERENCIA[:] = q[1].replace(',', ' ').split() if q else []; ok = validar.aceitos(md)
     R = list(dict.fromkeys(['ERRO ' + x for x in conferir.erros(rec)] + medidas(rec, m, im) + hierarquia(rec) + acabamento.acabamento(rec) + conferir.avisos(rec) + validar.ergonomia(rec))); R = [x for x in R if x.startswith('ERRO') or not any(a in x.lower() for a, _ in ok)]
