@@ -104,4 +104,6 @@ Tried it and something looked wrong? [Open an issue](../../issues) with a pictur
 
 ## Legal
 
+The tools and the guide are under the [MIT License](LICENSE): use them, change them and share them, keeping the credit. It does not cover the EA artwork in the example images.
+
 This is a fan project, not affiliated with or endorsed by Electronic Arts. The Sims is a trademark of Electronic Arts. The repository has no game files: the tools read them from your own copy and keep them in the local `jogo` folder, which you shouldn't publish. The example images show The Sims 3 artwork, which belongs to EA.

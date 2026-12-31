@@ -104,4 +104,6 @@ Testou e algo ficou estranho? [Abra uma issue](../../issues) com uma imagem. "Es
 
 ## Aviso legal
 
+As ferramentas e o guia usam a [licença MIT](LICENSE): pode usar, modificar e compartilhar, mantendo o crédito. Ela não cobre a arte da EA nas imagens de exemplo.
+
 Projeto de fã, sem ligação com a Electronic Arts nem aprovação dela. The Sims é marca da Electronic Arts. O repositório não traz arquivos do jogo: as ferramentas leem da sua cópia e guardam na pasta local `jogo`, que você não deve publicar. As imagens de exemplo mostram a arte do The Sims 3, que pertence à EA.
