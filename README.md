@@ -69,6 +69,19 @@ The covers are drawn from game objects, and their names are ordinary text, so th
 
 The market and the newsstand show up in both phones: screens from one mod family should know each other. [See the files](examples/phone)
 
+### Where the rules came from: modular furniture
+
+![Four states of a blue panel for swapping the parts of a chair: choosing the back, the drawing folded away, saved furniture, and a piece with six parts](docs/images/modular-furniture.png)
+
+This one was **not made by the kit**. It is the work that came before it, and the kit's rules grew out of getting it right. It is a like-the-game panel that opens below Create a Style, to swap the parts of a chair (back, seat, support) and save the result. From left to right:
+
+1. Choosing the back.
+2. The drawing folded away, leaving more room for the parts.
+3. Saved furniture.
+4. A piece with six parts, split into pages.
+
+It belongs to a mod still in development and testing, so there is nothing to download yet. The image is a computer rendering of the layout, not a game screenshot. The wooden parts were made by a friend. The panel's text is in Portuguese: *Cadeira* is chair, *Encosto* is back, *Assento* is seat and *Apoio frontal* is front support.
+
 ### More examples
 
 Two earlier requests, each with five options. Their text is in Portuguese, because the requests were.
@@ -198,7 +211,7 @@ Your AI runs these. You can too: each one prints its commands when you run it al
 
 ## Honest limits
 
-- **Nothing here has been tested inside the game yet.** The previews are drawn outside it, with a lookalike font. Trust them for the design, not for behavior. Dragging, for example, is drawn but not programmed.
+- **No screen made with the kit has been tested inside the game yet.** The previews are drawn outside it, with a lookalike font. Trust them for the design, not for behavior. Dragging, for example, is drawn but not programmed.
 - Food prices are the game's. Prices of services and subscriptions, and what each magazine gives, are samples.
 - It needs an AI assistant, and five polished options use a good amount of its quota.
 - It makes interfaces. The mod's gameplay is still yours to write.
