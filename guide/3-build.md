@@ -12,7 +12,7 @@ Write **what** the screen has, and `tools/factory.py` builds it: original frame 
       {"photo": "object:apple#foodWhole", "name": "Apple", "progress": 0.4, "sub": "3 days"}]}]}]}
 ```
 
-- `python tools/factory.py frames` shows the frames: windows, side panel, drawer, corner strip, balloon, book, passport, album, picture frame, paper, metal. The list of blocks is at the top of the file.
+- `python tools/factory.py frames` shows the frames: windows, side panel, drawer, corner strip, balloon, book, passport, album, picture frame, paper, metal. For the list of blocks, run `python tools/factory.py` with nothing after it.
 - `theme`: `"game"`, `"place:NAME"` (colours taken from the building or object) or three colours of your own, `{"frame": "7a3423", "plate": "faf2d8", "action": "e6a03c"}`. Contrast comes out right already. Check the sample: if the place gives a dull colour, pick the three yourself from its photo.
 - Book, passport, album, picture frame and metal don't change proportion, and book and passport have two pages: one list of blocks for each.
 - You also get `Ids.cs`, with the number of each window, for the script. The names are the ones you gave.

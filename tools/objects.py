@@ -108,9 +108,14 @@ def _material(pair, state):
             else: i_, t_, g_ = struct.unpack_from('<QII', b, o + of); r[h] = (i_, t_, g_)
     return r
 
+def model_(name):
+    """(resource, bytes) of an installed model, or (0, None). Same search for the photo and for the table's warning."""
+    n, _, L = index_(); name = re.split('[#:]', name)[0]
+    return next(((q, x) for q in [ts3.fnv64(name)] + [q for q, w in n.items() if w.lower() == name.lower()] for x in [data(MODL, L.get(q, q))] if x), (0, None))
+
 def meshes(name):
     """Parts of a model: vertices, uv, triangles and texture. name = model[#state][:material]"""
-    m = re.match(r'([^#:]+)(?:#([^:]+))?(?::(.+))?$', name); model, geo, mat = m.groups(); n, _, L = index_(); owner, b = next(((q, x) for q in [ts3.fnv64(model)] + [q for q, w in n.items() if w.lower() == model.lower()] for x in [data(MODL, L.get(q, q))] if x), (0, None))
+    m = re.match(r'([^#:]+)(?:#([^:]+))?(?::(.+))?$', name); model, geo, mat = m.groups(); n, _, L = index_(); owner, b = model_(model)
     if not b: raise ValueError('model not found: ' + model + '. Either the name is wrong (search with "find") or it is from an expansion that is not installed')
     R = _R(b); lods = []
     for c in R.ch:
@@ -322,7 +327,7 @@ def sheet(names, side=160, columns=8):
         x, y = i % columns * (side + 8) + 4, i // columns * (side + 22) + 4
         if isinstance(f, str): print('no photo:', n, '-', f)
         else: S.paste(f, (x, y), f)
-        d.text((x, y + side + 2), n[:26], fill=(11, 36, 110))
+        d.text((x, y + side + 2), n if len(n) < 27 else n[:12] + '...' + n[-11:], fill=(11, 36, 110))
     return S
 
 if __name__ == '__main__':
@@ -336,12 +341,14 @@ if __name__ == '__main__':
         photo(a[0], 1000, 30, 14).save(file_(a[0])); print('saved to', file_(a[0])); T = {m['tex'] for m in meshes(a[0]) if isinstance(m['tex'], int)}; S = Image.new('RGB', (4 * 260, (len(T) + 3) // 4 * 280), (40, 44, 60)); d = ImageDraw.Draw(S)
         for i, t in enumerate(sorted(T)): f = texture(t).convert('RGB'); f.thumbnail((256, 256)); S.paste(f, (i % 4 * 260, i // 4 * 280)); d.text((i % 4 * 260 + 3, i // 4 * 280 + 262), index_()[0].get(t, hex(t))[-40:], fill='white')
         S.save(file_(a[0] + '_textures')); print('saved to', file_(a[0] + '_textures'))
+    elif c == '--test':      # the kit's own examples depend on these; no expansion has the last one
+        assert model_('apple#foodWhole')[1] and model_('lettuce')[1] and not model_('noSuchModel#x')[1]; print('objects ok')
     elif c == 'table' and a:
         if not table(a[0]): b = data(ts3.XML, ts3.fnv64(a[0])); q = a[0].lower()[:4]; sys.exit(f'"{a[0]}" ' + ('exists but has no rows' if b else 'is not a game table') + '. Similar: ' + (', '.join(n for n in sorted({index_()[0].get(k[2], '') for k in index_()[1] if k[0] == ts3.XML}) if q in n.lower() and table(n)) or 'none') + '. Also try the activity instead of the object (Fishing, not Fish)')
         show = next((f[5:].split(',') for f in a[1:] if f.startswith('show=')), None); L = table(a[0], [f.split('=', 1) for f in a[1:] if not f.startswith('show=')])
         if not show and len(L) > 3: print(f'{len(L)} rows. Columns: ' + ', '.join(dict.fromkeys(k for l in L for k in l)) + '\nEvery row, only what matters: show=Column,Column\nSample:'); L = L[:3]
-        missing = [k for k in show or [] if not any(k in l for l in L)]; missing and print('no such column: ' + ', '.join(missing)); has = {index_()[0][i].lower() for i in index_()[2] if i in index_()[0]}
+        missing = [k for k in show or [] if not any(k in l for l in L)]; missing and print('no such column: ' + ', '.join(missing))
         for l in L:      # the table carries content from expansions that may not be installed
-            m = [v.strip() for k, v in l.items() if k.lower().startswith('model') and v.strip() and v.strip().split('#')[0].lower() not in has]
+            m = [v.strip() for k, v in l.items() if k.lower().startswith('model') and v.strip() and not model_(v.strip())[1]]
             print(' | '.join('%s=%s' % (k, v.strip()[:120] or '(empty)') for k, v in l.items() if (k in show if show else v.strip())) + (f' | MODEL NOT INSTALLED: {m[0]}' if m else ''))
     else: print(__doc__)

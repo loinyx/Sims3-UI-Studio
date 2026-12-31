@@ -296,6 +296,8 @@ def LIGHT_TONES(t):
 
 def build(d, folder, before=None):
     """d = the description (dict). before(c) = your function that draws scenery between the first part's frame and the content."""
+    for f in ('drawing.png', 'drawing.package'):      # if this description is refused, the previous drawing must not pass for the new one
+        f = os.path.join(folder, f); os.path.exists(f) and os.remove(f)
     P = d['parts']; tam = lambda p: (p.get('x', 0) + p.get('w', FRAMES[p.get('frame', 'dialog')][1]), p.get('y', 0) + p.get('h', FRAMES[p.get('frame', 'dialog')][2]))
     c = Screen(d['name'], folder, max(tam(p)[0] for p in P) + 4, max(tam(p)[1] for p in P) + 4, int(str(d.get('id', '0x7E570000')), 0), d.get('theme', 'game'))
     for i, p in enumerate(P): c.part(p, before if i == 0 else None)
@@ -315,6 +317,10 @@ def self_test():
             build({'name': 'limit', 'parts': [{'frame': 'window', 'w': w + 60, 'h': 420, 'blocks': [{'kind': 'grid', 'name': 'p', 'columns': 2, 'items': [{'name': n, 'value': '§18 to §54'} for n in ('Flaming Fruits', 'Fruit of Life', 'Fig', 'Leek')]}]}]}, d); r = [x for x in finish.spacing(check.open_package(os.path.join(d, 'drawing.package'))) if 'touch' in x or 'same line' in x]; assert not r, (w, r)
     try: Screen('x', tempfile.gettempdir(), 90, 90).b_grid({'name': 'p', 'items': I}, 0, 0, 90, 90); assert 0
     except DoesNotFit: pass
+    with tempfile.TemporaryDirectory() as d:
+        ok = {'name': 'x', 'parts': [{'frame': 'window', 'w': 400, 'h': 400, 'blocks': [{'kind': 'title', 'text': 'A'}]}]}; build(ok, d); assert os.path.exists(os.path.join(d, 'drawing.png')); ok['parts'][0]['blocks'][0]['text'] = 'A title far too long ' * 20
+        try: build(ok, d); assert 0
+        except DoesNotFit: assert not os.path.exists(os.path.join(d, 'drawing.png')) and not os.path.exists(os.path.join(d, 'drawing.package'))
     print('factory ok')
 
 if __name__ == '__main__':

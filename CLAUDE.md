@@ -226,7 +226,7 @@ Ten lines, from 0 to 2: kinship, shape, clarity, hierarchy, idea, behavior, fini
 | **every measure in a single list** and the detail gate | `details.py` |
 | the ten gates and the options | `validate.py` |
 | flow, clickable prototype, motion, code | `behavior.py` |
-| compare with the original (`--side`), zoom, situations | `check.py`; `finish.py --original SCREEN` |
+| compare one texture with the original (`--side`; for a whole screen, put the two images side by side), zoom, situations | `check.py`; `finish.py --original SCREEN` |
 | the screen of a finished mod | `adapt.py` |
 
 The game folder goes in `tools/game.txt`, with just the path. `objects.py` only sees the expansions installed there; see what exists **before** inventing the content. A recolorable object comes out in its original color; if the tool warns that it comes out grey, choose another one, do not invent a color.
