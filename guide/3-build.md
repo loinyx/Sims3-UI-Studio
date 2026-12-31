@@ -17,6 +17,18 @@ Write **what** the screen has, and `tools/factory.py` builds it: original frame 
 - Book, passport, album, picture frame and metal don't change proportion, and book and passport have two pages: one list of blocks for each.
 - You also get `Ids.cs`, with the number of each window, for the script. The names are the ones you gave.
 
+### The work panel: changing the parts of one object
+
+For "swap the back of this chair", "change the engine of this car", "dress this doll". It comes from a modular furniture panel approved after many rounds, and the factory already has it: frame `"work panel"`. Copy `examples/workpanel/generate.py` and change the subject.
+
+- **One object, never a collection.** Every tab is a part of the same thing, and each tab shows only that kind of part: backs with backs, legs with legs. A tab for the chair and another for the lamp is another product, and the player asks why there are different objects there.
+- **The part comes from the model.** `MODEL^-1/.40` is what lies between those heights, in metres: the legs, under the seat. `MODEL^-1/9/-9/-.13` also cuts in depth: the back **with its rear legs, down to the floor**; a back cut at the seat looks like a sign or a paddle. Photograph a few cuts and keep the ones where the part is recognised alone: legs that take the seat along look like a stool. In the drawing, place the parts slightly apart, close enough to still read as one object.
+- **The world is the preview.** The panel stays beside the object, never over it, and each click changes it live. That is why there is no OK button.
+- **The first tab is the whole object,** a little apart from the others; it keeps the saved ones. The meter reports that gap: accept it in `PROJECT.md` with the reason, as `examples/workpanel/PROJECT.md` does. The drawing at the top says which part is being changed: that one is lit, the others are quiet.
+- **Few commands.** Two icons in the footer were enough. When a button does what dragging or clicking already does, remove the button.
+- **It can be folded:** hiding the drawing gives another row of parts. The arrow stays in the same place.
+- **More than 7 parts?** Scroll the tabs and always leave the next one in sight.
+
 ### Components in the scene's material
 
 When the screen leaves blue, **no game component stays behind in blue**. Button, tab, bar, selected, check and X are redone in the object's material. `python tools/materials.py` shows the sheet; choose by what would exist there:

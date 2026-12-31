@@ -39,6 +39,7 @@ Open one file per command: two together may come out cut in the middle.
 | start any drawing | `guide/0-rules.md` |
 | have the ideas, before drawing | `guide/1-invent.md` |
 | choose the original screen, the material and how far to go from blue | `guide/2-screens.md` |
+| redesign a finished mod: **the overview, before any question** | `guide/8-adapt.md` |
 | build the screen with the factory, the components and the controls | `guide/3-build.md` |
 | get color, icon, shadow and space right | `guide/4-measurements.md` |
 | animate and add sound | `guide/5-motion.md` |
@@ -67,6 +68,9 @@ Almost every defect that kept coming back already has a ready function:
 | a game window in another size, with X | `c.window('window with x', x, y, w, h)`; content goes only in the area it returns | bump in the curve, X outside its cut-out, text on the frame |
 | a whole place (room, shop, workshop) | `objects.scene(floor, things)` | floating object, shadow over the machines |
 | a model with thin legs | `c.standing(model, x, y, w, h)` | shadow detached from the foot |
+| changing the parts of **one** object, live in the world | `factory.py`, frame `work panel` (sample: `examples/workpanel`) | a window covering the thing being changed; tabs glued on |
+| a part of an object (back, legs, lid) | `"object:MODEL^low/high/back/front"`, in metres | mixing different objects as if they were parts of one |
+| a place or object that becomes the screen | `objects.py study MODEL` | colors by guess, a place nobody recognizes |
 | a grid or row of photos | `c.object_(name, model, x, y, w, h)` | one photo bigger than the other |
 | a wide button | `c.button_of(material, ...)`; two on one line, the same width | button the color of the background, pressed state that changes color |
 | details of the chosen item, next to the list | the factory's `card` block | loose photo, hole in the middle, label without slack |
@@ -80,39 +84,52 @@ The person knows what they want to feel, not the technical name. Your job is to 
 
 ### The opening questions
 
-Never draw before asking. Ask in **rounds of at most four**, in everyday words, each one with a suggestion of yours already marked, so that "yes to all" is a valid answer. If your environment has a question tool with buttons, use it. Skip what the person already said and what you can find out in the files or in the screenshot. **Rounds 1 and 2 always happen; round 3 only for what changes this screen.**
+Never draw before asking. Ask in **rounds of at most four**, in everyday words, each one with a suggestion of yours already marked, so that "yes to all" is a valid answer. If your environment has a question tool with buttons, use it. Skip what the person already said and what you can find out in the files or in the screenshot. **Rounds 1, 2 and 3 always happen; round 4 only for what changes this screen.** Each round uses the answers of the one before: after "it is based on the bookstore", ask about the bookstore, not about places in general.
 
-**Round 1: what you will get back.** It decides how much work to do.
+**Is there a finished mod?** Then nothing is asked yet: make the overview first (`guide/8-adapt.md`), show it, and ask from it. "Your mod opens three windows to do one thing; may I join them?" is worth more than any question below.
+
+**Round 1: the direction.** It decides everything else.
 
 | # | Ask | Answers to offer | Suggestion |
 |---|---|---|---|
-| 1 | **How many options do you want to see?** | 1 (straight to it) · 2 (one of each style) · 3 · 5 (wide search) | 2 for a small screen, 5 for the main screen of a mod |
-| 2 | **In which style?** | *Like the game*: nobody can tell it is a mod · *Creative*: the screen is the place or the object of the story · *Both*, to compare | Both |
+| 1 | **What is the look based on?** | *Totally on the game's UI*: nobody can tell it is a mod · *On something of the game*: a place, a building or an object becomes the screen · *Both*, to compare | Both |
+| 2 | **How many variations do you want to see?** | 2 (quick comparison) · **3** · 5 (wide search). Never fewer than 2: choosing needs comparing | 3; 5 for the main screen of a mod |
 | 3 | What will the player be able to do? Tell it as a scene: "they click the chair and..." | free text | the scene you understood, in two lines, to be corrected |
-| 4 | Where does it open? | click on an object · phone or computer · a button always on screen · by itself, when something happens | the one closest to the scene |
+| 4 | Where does it open? | click on an object · phone or computer · beside a panel the game already has open · a button always on screen · by itself, when something happens | the one closest to the scene |
 
-**Round 2: how it is used.**
+**Round 2: what it is based on.** Ask only the lines of the direction chosen in 1. Always offer real things: look them up **before** asking and show the images.
+
+| # | When | Ask | Answers to offer | Suggestion |
+|---|---|---|---|---|
+| 5 | game's UI, both | **Which game screen should it feel like?** | three, in images (`ts3.py screen`): the one that does the same job, the one open at that moment, a lighter one | the one that does the same job |
+| 6 | game's UI, both | Is it **a window of its own**, or **a piece of a panel** the game already shows? | window · side panel stuck to the game's · drawer · corner strip | from the scene: tweaking something in the world = side panel |
+| 7 | something of the game, both | **Which place or object?** | three found with `objects.py find`, in images, each with one line: "the counter becomes the price list" | the one where the scene happens |
+| 8 | something of the game, both | **How far does it go?** | the game's window with details of the place · the place inside the game's window · the whole skin is the place | the place inside the game's window |
+
+**Round 3: how it is used.**
 
 | # | Ask | Answers to offer | Suggestion |
 |---|---|---|---|
-| 5 | How does the player choose things? | click · **drag** from one side to the other · both | click; both for shops and inventories |
-| 6 | Does the game stop while it is open? | stops, it is a decision · keeps running, it is a quick look | by how often it is used |
-| 7 | What can never be missing, and what can be hidden? | free text, with your list to cut | up to three things in view |
-| 8 | Can you send a **screenshot in PNG, full screen, uncropped**, of the exact moment? | yes · no, use a plain background | yes; without it, say that the image was not seen over the game |
+| 9 | How does the player choose things? | click · **drag** from one side to the other · both | click; both for shops and inventories |
+| 10 | Does the game stop while it is open? | stops, it is a decision · keeps running, it is a quick look · keeps running and **shows the change live** | by how often it is used |
+| 11 | What can never be missing, and what can be hidden? | free text, with your list to cut | up to three things in view |
+| 12 | Can you send a **screenshot in PNG, full screen, uncropped**, of the exact moment? | yes · no, use a plain background | yes; without it, say that the image was not seen over the game |
 
-**Round 3: the finish.** Only the ones that matter here.
+**Round 4: the finish.** Only the ones that matter here.
 
 | # | Ask | Answers to offer | Suggestion |
 |---|---|---|---|
-| 9 | How far may it go from the game's blue? | none · details in the theme · the whole skin | none for like-the-game, whole skin for creative |
-| 10 | Which places or objects of the game does it remind you of? | three found with `objects.py find`, in images | the one from the scene |
-| 11 | Which expansions may it depend on? | only the base game · the ones I have | base game: it works for everyone |
-| 12 | Which languages will it have? | one · several, by files others can translate | several |
-| 13 | Will other people add content later (pieces, categories)? | yes · no | no |
-| 14 | Animation and sound? | the game's own · quiet · something special in the main gesture | the game's own |
-| 15 | Do you use a bigger interface, or a small screen? | normal · enlarged (Tiny UI Fix) · 1280x720 · 4K | normal, checked on the others |
+| 13 | Is there a mod or a screen you like, or one you **don't** want it to look like? | free text or image | no |
+| 14 | How many things will it show on a normal day, and on the worst day? | up to 9 · dozens · hundreds | what the data says |
+| 15 | Which expansions may it depend on? | only the base game · the ones I have | base game: it works for everyone |
+| 16 | Which languages will it have? | one · several, by files others can translate | several |
+| 17 | Will other people add content later (pieces, categories)? | yes · no | no |
+| 18 | Animation and sound? | the game's own · quiet · something special in the main gesture | the game's own |
+| 19 | Do you use a bigger interface, or a small screen? | normal · enlarged (Tiny UI Fix) · 1280x720 · 4K | normal, checked on the others |
 
-Write the answer to 1 and 2 in `PROJECT.md`, section Options, as the first line: `asked: 2, both` (number, then `game`, `creative` or `both`). The validator demands exactly that number and that style. Without an answer, leave the line out: the full set of five applies.
+**Read it back before drawing.** After the last round, answer with five lines: what it is based on, how many variations, the scene, where it lives in the game's UI, and what stays out. One "is that it?" there saves a whole round of drawings.
+
+Write the answers to 1, 2 and 7 in `PROJECT.md`, section Options, as the first lines: `asked: 3, both` (number, then `game`, `creative` or `both`) and, unless it is only `game`, `based on: MODEL` (the name `objects.py find` shows). The validator demands exactly that number and that style, at least two, and a model that exists. Without an answer, leave `asked:` out: the full set of five applies.
 
 If the person does not know how to answer, do not insist: choose, show and ask whether that is it. "Just do it" is an answer too: take every suggestion, say in one line which ones you took, and go.
 
@@ -140,7 +157,7 @@ Explain this difference with an image, never only in words. The `examples/` fold
 | D | **free** | the screen **is the place or the object** of the story. It is born from the building, room or thing where it happens (the market, the library, the lab) or from another moment of it (the checkout, the receipt, the flyer) |
 | E | **immersive** | **the whole skin changes**: frame, sign, tabs, buttons, lettering and scrollbar in the theme's material, **and the shape is the theme's too**. The pieces are still the game's, so it feels like an expansion, not another game |
 
-- **Fewer than five?** 1: the asked style, and if it was not said, faithful. 2: faithful and the best creative one. 3: faithful and two creative ones with different shapes. 4: drop the weaker rethought one. Only `creative` or only `game`: all the letters in that style, still with different shapes and different original screens.
+- **Fewer than five?** Never one. 2: faithful and the best creative one. 3: faithful and two creative ones with different shapes. 4: drop the weaker rethought one. Only `creative` or only `game`: all the letters in that style, still with different shapes and different original screens.
 - All of them have the **same finish**, and none appears with a defect. **Fewer and perfect beats more and almost**: if a letter does not get there in three rounds, its idea is what is wrong. Change the idea, not the excuse.
 - **The detail gate**, for each letter: `python tools/details.py options/X` measures seating, crooked icon, dull photo and foreign piece, and crops each component at 3x. Fix what it measured. Then give the folder and `REVIEWER.md` to **another agent** (without another agent, close the drawing, reread `REVIEWER.md` and look at everything as if it were a stranger's; write that in `who`). It fills in `details.json`. Fixed something? The image changed, and the review starts again.
 - **Different structures, not different clothes.** Each letter has another `shape` (list in `1-invent.md`) and is born from another original screen. Changing the color and adding an ornament does not make another option.
@@ -160,6 +177,7 @@ Each mod has a project folder. The validator reads it, so the names are fixed:
 
 | File | What it is |
 |---|---|
+| `OVERVIEW.md`, `overview.png` | redesigns only: the whole mod on one page and where each thing belongs in the game |
 | `PROJECT.md` | the decisions, with the titles below |
 | `references.png` | board of game references (`2-screens.md`) |
 | `options/A`, `B`... | one folder per letter, with the drawing-only `.package` (`assembler.py` writes it) |
@@ -176,7 +194,7 @@ Each mod has a project folder. The validator reads it, so the names are fixed:
 
 | Stage | What to do | Gates |
 |---|---|---|
-| 1. Understand | opening questions, screenshot, mod files | the use scene in 5 lines, accepted by the person |
+| 1. Understand | overview (if there is a mod), opening questions, screenshot | the use scene in 5 lines, accepted by the person |
 | 2. Research | reference board; measures with the source id or model | 1 Idea |
 | 3. Invent | the whole `1-invent.md`: product, verb, family, object, gesture and the options, over the screenshot (without one, use a plain background and say so) | `validate.py FOLDER --ideas`, and the chosen letter |
 | 4. Flow | `scenes.json` and `flow.json` **before** the finish: what each button does, how to go back | 5 Flow |
@@ -227,6 +245,7 @@ Ten lines, from 0 to 2: kinship, shape, clarity, hierarchy, idea, behavior, fini
 | the ten gates and the options | `validate.py` |
 | flow, clickable prototype, motion, code | `behavior.py` |
 | compare one texture with the original (`--side`; for a whole screen, put the two images side by side), zoom, situations | `check.py`; `finish.py --original SCREEN` |
+| the whole of a finished mod, before touching it | `overview.py` |
 | the screen of a finished mod | `adapt.py` |
 
 The game folder goes in `tools/game.txt`, with just the path. `objects.py` only sees the expansions installed there; see what exists **before** inventing the content. A recolorable object comes out in its original color; if the tool warns that it comes out grey, choose another one, do not invent a color.

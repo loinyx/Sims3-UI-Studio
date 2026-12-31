@@ -21,6 +21,14 @@ Rules:
 - Nothing blinks or spins forever. One element breathing slowly per screen, at most.
 - Game sounds, with `Audio.StartSound`: common button `ui_tertiary_button`; confirm `ui_primary_button`; open and close panel `ui_softwindow_open`, `ui_softwindow_close`; pick up and drop colour `ui_style_pickup`, `ui_style_plop`; save `ui_style_save`; delete `ui_style_delete`. A button with its own sound in the layout needs no other in the script.
 
+### A panel that works with the world
+
+- **Four things light up as one:** hovering a part in the world, its shape in the drawing, its tab or its row lights the other three, on the same frame.
+- **A hint, not a flash.** Hover only lightens a little, and the others step back a little. It goes out quickly and lights up slowly; wait for the cursor to rest an instant before reacting, or crossing the screen turns into a strobe.
+- Changing tab makes the camera glide to that part, only if it isn't already well framed.
+- Never reorder the list under the cursor. What was chosen gets marked where it is.
+- Change something of a group (four chairs around a table)? All of them change together, on the same frame.
+
 ### Motion table
 
 Every touch by the player has a line in `PROJECT.md`, in the **Motion** section. An action with no line is an action with no response.

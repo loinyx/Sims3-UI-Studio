@@ -78,7 +78,13 @@ This one was **not made by the kit**. It is the work that came before it, and th
 3. Saved furniture.
 4. A piece with six parts, split into pages.
 
-It belongs to a mod still in development and testing, so there is nothing to download yet. The image is a computer rendering of the layout, not a game screenshot. The wooden parts were made by a friend. The panel's text is in Portuguese: *Cadeira* is chair, *Encosto* is back, *Assento* is seat and *Apoio frontal* is front support.
+The kit now has this panel **ready to reuse**. It can cut any game object into parts, so the same shape works for a chair, a car or a doll. Here it is with a chair from the base game, drawn by the kit alone:
+
+![Four states of the same kind of panel, made by the kit: choosing the back of a base game chair, the drawing folded away with the seats, saved chairs, and an empty list](docs/images/work-panel.png)
+
+[See the file](examples/workpanel)
+
+The furniture panel belongs to a mod still in development and testing, so there is nothing to download yet. The image is a computer rendering of the layout, not a game screenshot. The wooden parts were made by a friend. The panel's text is in Portuguese: *Cadeira* is chair, *Encosto* is back, *Assento* is seat and *Apoio frontal* is front support.
 
 ### More examples
 
@@ -112,33 +118,36 @@ Some fish names here were translated by hand and don't match the official ones.
 
 ## What it asks you
 
-You don't need to know design words. Questions come in small groups, each with a suggested answer, so **"yes to all" is a valid reply**.
+You don't need to know design words. Questions come in small groups, each with a suggested answer, so **"yes to all" is a valid reply**. Each group uses what you said in the one before.
 
-**First, what you will get back**
+**First, the direction**
 
-1. **How many options do you want to see?** 1, 2, 3 or 5.
-2. **In which style?** Like the game, creative, or both to compare.
+1. **What is the look based on?** Totally on the game's own UI, on something of the game (a place, a building, an object), or both to compare.
+2. **How many variations do you want to see?** 2, 3 or 5. Never just one: it is easier to choose by comparing.
 3. What will the player be able to do? Tell it like a scene.
-4. Where does it open? Clicking an object, on the phone, a button on screen, or by itself.
+4. Where does it open? Clicking an object, on the phone, beside a panel the game already has open, a button on screen, or by itself.
+
+**Then, what it is based on**
+
+5. Which game screen should it feel like? You get three, in images.
+6. Is it a window of its own, or a piece of a panel the game already shows?
+7. Which place or object? You get three from the game, in images.
+8. How far does it go: details, the place inside a game window, or the whole skin?
 
 **Then, how it is used**
 
-5. Does the player click, drag, or both?
-6. Does the game stop while it is open?
-7. What can never be missing, and what can be hidden?
-8. Can you send a full-screen screenshot of that moment?
+9. Does the player click, drag, or both?
+10. Does the game stop while it is open, or does the change show live?
+11. What can never be missing, and what can be hidden?
+12. Can you send a full-screen screenshot of that moment?
 
-**Last, only what matters for your screen**
+**Last, only what matters for your screen:** a look you want to avoid, how many items it shows, expansions, languages, content by other people, animation and sound, screen size.
 
-9. How far may it go from the game's blue?
-10. Which places or objects of the game does it remind you of?
-11. Which expansions may it depend on?
-12. Which languages will it have?
-13. Will other people add content to it later?
-14. Do you want animation and sound?
-15. Do you play with an enlarged interface, or on a small screen?
+Before drawing, it reads everything back in five lines, so you can correct it while that is still cheap. More variations cost more time and more of your AI quota: three is a good number, five for the main screen of a mod.
 
-More options cost more time and more of your AI quota. Two is a good number for a small screen, five for the main screen of a mod.
+### Already have a mod?
+
+Then the questions wait. First it makes an **overview of the whole mod**: every screen, every game dialog, what the mod touches, and the original game screen most like each one. From there it proposes **where each thing belongs in the game's UI**: a menu, a corner note, a panel stuck to Create a Style, or a window of its own. You approve that map, and only then does it draw.
 
 ## How it works
 
@@ -192,19 +201,20 @@ Your AI runs these. You can too: each one prints its commands when you run it al
 | Tool | What it does |
 |---|---|
 | `ts3.py` | Opens original screens and textures, measures them, finds official names in any language |
-| `objects.py` | Finds and photographs the game's objects, reads its data tables (prices, levels, baits) |
+| `objects.py` | Finds, studies and photographs the game's objects and buildings, or just a part of them, reads its data tables (prices, levels, baits) |
 | `factory.py` | Builds a whole screen from a short description |
 | `assembler.py`, `sculptor.py`, `materials.py`, `controls.py`, `icons.py` | Draw custom scenes: wood, paper, steel, fabric, buttons, sliders and icons |
 | `details.py`, `finish.py`, `check.py` | Measure the drawing and crop every component for review |
 | `validate.py` | The ten gates a screen must pass, from the idea to the test in the game |
 | `behavior.py` | Clickable prototype, motion and code checks |
+| `overview.py` | The whole of an existing mod on one page, before redesigning it |
 | `adapt.py` | Swaps the screen of an existing mod |
 
 | Folder or file | What it is |
 |---|---|
 | `CLAUDE.md`, `AGENTS.md`, `SKILL.md` | What the AI reads first |
 | `guide/` | The design guide, split by stage so the AI only reads what it needs |
-| `examples/` | The three requests above, plus `panel`: a small sample with its code and tests |
+| `examples/` | The three requests above, plus `workpanel` (changing the parts of one object) and `panel` (a small sample with its code and tests) |
 | `REVIEWER.md`, `PLAYER.md`, `JUDGE.md` | Instructions for the reviewer, the test player and the final judge |
 
 ## Honest limits

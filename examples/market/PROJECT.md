@@ -45,6 +45,7 @@ screen: Shop
 
 ## Options
 asked: 2, both
+based on: groceryGreekRevival
 A: faithful; screen Shop; shape double window; bet: the player already knows how to use it, and sees every price and amount in lists; it loses: it looks like any other shop
 B: immersive; screen Buy; shape scene; bet: you shop from shelves and see the food pile up in the cart, so the total makes sense without reading; it loses: it covers the game and holds fewer products at once
 

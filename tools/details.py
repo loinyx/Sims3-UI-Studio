@@ -132,6 +132,14 @@ def measures(rec, assembly, im):
             x, y, w, h = map(round, a); c = np.asarray(im.crop((x, y, x + w, y + h)).convert('RGB')).astype(int); b = np.median(np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]]), 0); q = np.abs(c - b).max(-1) > 34
             if q.sum() < 30: rating('photo', a, 'barely visible against the background'); continue
             yy, xx = np.nonzero(q); cw, ch = np.percentile(xx, 98) - np.percentile(xx, 2), np.percentile(yy, 98) - np.percentile(yy, 2); v = c[q]; F.append((q.sum() ** .5, a)); L = _luma(v)
+            x0, y0 = x + np.percentile(xx, .5), y + np.percentile(yy, .5); x1 = x + np.percentile(xx, 99.5); K = []
+            for o, n, X, Y, W, H in js:      # the smallest solid card around it
+                if o.get('cls') == 'Text' or not ts3.images(o) or not (X <= x + w / 2 <= X + W and Y <= y + h / 2 <= Y + H) or W * H > 9 * w * h or W * H < w * h: continue
+                f = np.asarray(get_(ts3.images(o)[0]).getchannel('A')); f = np.argwhere(f > 235)
+                if len(f) > .7 * W * H and (len(f) < W * H * 1.01): K.append((W * H, X + f[:, 1].min(), Y + f[:, 0].min(), X + f[:, 1].max(), Y + f[:, 0].max()))
+            if K:
+                _, X, Y, X1, Y1 = min(K); g = min(x0 - X, X1 - x1, y0 - Y)
+                if g < 4: rating('photo', a, f'only {g:.0f} from the edge of its card; the minimum is 4. Smaller photo, or another pose')
             if max(cw, ch) < 26: rating('photo', a, f'the object is {cw:.0f}x{ch:.0f}; under 26 it turns into a smudge')
             if np.percentile(L, 80) < 62: rating('photo', a, 'too dark: the details vanish. Another pose, more light (objects.photo(..., lighting=1.4)) or another object')
             if v.std(0).mean() < 9 and q.sum() > 400: rating('photo', a, 'a one-color blob: nobody recognizes it. Show the object, or an empty plaque with the name')

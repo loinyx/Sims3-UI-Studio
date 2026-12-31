@@ -12,7 +12,7 @@ import glob, hashlib, json, os, random, re, sys, shutil
 import numpy as np
 from PIL import Image, ImageFilter
 import ts3, check, behavior, finish
-import details
+import details, objects, overview
 
 SHAPES = ('double window', 'single window', 'side panel', 'drawer', 'corner', 'object', 'scene', 'map', 'diagram', 'one at a time', 'in the world')
 SECTIONS = ('Use scene', 'Product', 'Verb', 'Family', 'Path', 'Degree', 'References', 'Options', 'Choice', 'Actions', 'Coherence')
@@ -59,7 +59,12 @@ def idea(folder, md):
         if not re.search(rf'^[-*|\s]*{w}\s*[:|]\s*\S.{{24,}}', d, re.M | re.I): r.append(f'Product has no "{w}: ..." line ({q})')
     # Options: how many and which style is the person's answer to an opening question ("asked: 2, both"); without that line, 5 (3 for a small request)
     t = next((v for k, v in parts.items() if k.startswith('options')), ''); rows = re.findall(r'^[-*\s]*([A-H])[).:\s-]+\(?(faithful|rethought|free|immersive)\b(.*)$', t, re.M | re.I); T = [x[1].lower() for x in rows]
-    n, style = asked(md)
+    n, style = asked(md); r += overview.pending(folder)
+    if n and n < 2: r.append('Options: at least 2, so the person chooses by comparing (the kit suggests 3)')
+    if n and style != 'game':      # a creative screen is born from a place or object that exists in the game
+        b = re.search(r'^[-*\s]*based on:\s*(.+)$', md, re.M | re.I); K = re.findall(r'[A-Za-z]\w+', b[1]) if b else []
+        if not K: r.append('Options has no "based on: MODEL" line: which place or object of the game the creative options come from (objects.py find, then study)')
+        elif not any(objects.model_(k)[1] for k in K): r.append(f'"based on: {b[1].strip()}" has no model of this install: use the name objects.py find shows')
     if n:
         if len(T) != n or style != 'creative' and 'faithful' not in T or style != 'game' and set(T) <= {'faithful'} and n > 1: r.append(f'Options: the person asked for {n} ({style}). Found {T}')
     elif not 3 <= len(T) <= 8 or T.count('faithful') < 1 or T.count('rethought') < min(2, len(T) - 1) or len(T) > 3 and not (T.count('free') and T.count('immersive')): r.append(f'Options: I need 5 lines like "A: faithful, ..."; one faithful, two rethought, one free and one immersive (3 for a small request: faithful and two rethought). Found {T}')
@@ -241,7 +246,7 @@ def self_test():
     assert accepted('accepted: identical buttons | they are stars, placed like the real sky') and not accepted('accepted: identical buttons | ok')
     L = '# Options\nA: faithful; screen Shop; shape double window; bet: nobody notices it is a mod, but it takes all the room\nB: rethought; screen Buy; shape corner; bet: stays open while you play, but holds very little\nC: rethought; screen Shop; shape double window; bet: the same list with another question in the title\n'
     a = idea('.', L); assert any('A and C have the same shape' in x for x in a) and any('A and C come from' in x for x in a) and not any('option B' in x for x in a), a
-    P = '# Options\nasked: 2, %s\nA: faithful; screen Shop; shape double window; bet: nobody can tell it is a mod, but it covers everything\nB: %s; screen Buy; shape scene; bet: you shop from the shelves, but it takes the whole screen\n'
+    P = '# Options\nasked: 2, %s\nbased on: apple\nA: faithful; screen Shop; shape double window; bet: nobody can tell it is a mod, but it covers everything\nB: %s; screen Buy; shape scene; bet: you shop from the shelves, but it takes the whole screen\n'
     assert not any('the person asked' in x for x in idea('.', P % ('both', 'free'))) and any('the person asked' in x for x in idea('.', P % ('creative, 3'[:8], 'free') + 'C: free; screen CAF; shape map; bet: one more than what was asked for, so it fails\n')) and any('the person asked' in x for x in idea('.', P % ('both', 'faithful')))
     print('validator ok')
 

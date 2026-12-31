@@ -37,6 +37,7 @@ screen: SmartPhoneApp_Template
 
 ## Options
 asked: 2, both
+based on: PhoneTableModern
 A: faithful; screen SmartPhoneApp_Template; shape object; bet: it opens over the game without covering it, and every service is one click away instead of inside a long menu; it loses: small pictures and no prices
 B: immersive; screen HUDOpportunitiesPanel; shape scene; bet: what the house needs is pinned to the right card, with the price in view before calling; it loses: it covers the game, so it is for home and not for the street
 

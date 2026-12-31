@@ -63,7 +63,7 @@ This is the step that separates "similar blue" from "it's from the game". Drawin
 
 **Explicit context.** Cover all the text: can someone looking still say what place it is? If the answer is "a pretty list", the option isn't free, it is decorated. To get there:
 
-1. **Photograph the game's place** (`objects.py photo` on the building, at several angles, and `objects.py place`, with its textures). Note 4 to 6 signs: at the grocery they are a green and white awning, a wine beam, a cream plank wall, an orange cornice, a green counter, crates.
+1. **Study the game's place:** `objects.py study MODEL` puts front, corner, close-ups, colours by how much they show and materials on one sheet, with a readable theme for the factory. (`place` gives every texture, if you need more.) Note 4 to 6 signs: at the grocery they are a green and white awning, a wine beam, a cream plank wall, an orange cornice, a green counter, crates.
 2. **Give each sign a job** on the screen: the counter holds the prices, the crate is the item, the awning closes the top of the sheet, the cart shows the purchase.
 3. **Use 3 to 5 signs.** Fewer doesn't tell the story; more turns into stage scenery.
 4. **Stop at the edge of the sheet**, when the free one uses a game window. Frame, title band, tabs, scrollbar, badges and wide buttons stay as in the game. Only one piece may cross the sheet, and only a little (the awning sticks out 14 on each side).
@@ -147,7 +147,7 @@ Before drawing, make a **reference board** with four parts and keep the image in
 | Part | Question | Command |
 |---|---|---|
 | **Screen** | How does the game solve this today? | `ts3.py layouts shop`, `ts3.py screen Shop` |
-| **Place** | Where in town does it happen? | `objects.py find grocery`, `objects.py place grocery` |
+| **Place** | Where in town does it happen? | `objects.py find grocery`, `objects.py study grocery` |
 | **Things** | Which real objects show up? | `objects.py sheet apple#foodWhole,lettuce#lettuce_whole` |
 | **Data** | Real names, prices, categories? | `objects.py table Ingredients CanBuyFromStore=True` |
 

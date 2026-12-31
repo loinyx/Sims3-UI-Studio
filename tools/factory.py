@@ -22,6 +22,12 @@ BLOCK ("name" becomes the id in the script; "weight" splits the leftover height;
 ITEM: {"photo": "object:MODEL[#state]" | "file.png", "name": "...", "sub": "2 days", "value": "§80", "text": "poster only",
   "rating": 3, "progress": 0.6, "selected": true, "missing": true}      missing = not obtained yet: the same photo as a silhouette, always with the name
   Model pose: "object:FishTuna@-90/6" (turn, tilt). Fish, tools and cars read better from the side.
+WORK PANEL, instead of blocks, to change the parts of ONE object beside a game panel (sample: examples/workpanel):
+  {"frame": "work panel", "name": "chair", "title": "Chair", "active": 1, "rows": 3, "page": [1, 2], "folded": false, "empty": "what to do when there is nothing",
+   "tabs": [{"model": M, "tip": "Whole chair", "all": true}, {"model": "MODEL^.57/9", "tip": "Back"}, ...],      the tab icon comes from the model; "icon": "id" uses a game one
+   "preview": {"models": [["MODEL^.57/9", x, y, z, turn], ...], "lit": 0 | "all", "text": "Back"},      blue drawing with the part being changed lit
+   "items": [{"photo": "object:...", "name": "...", "selected": true}], "actions": [{"name": "remove", "icon": "trash" | "folder" | "id", "tip": "...", "enabled": false}]}
+  MODEL^low/high or ^low/high/back/front = only what is between those heights (and depths), in metres: how to get the parts of an object that comes in one piece.
 Did not fit? It stops and says what to do, instead of squeezing. For your own scenery and gesture, use Screen(...) in Python and draw with c.paint before c.save().
 """
 import colorsys, json, os, sys
@@ -71,7 +77,10 @@ def colors_of_place(name):
     """Frame, plate and action taken from the textures of a building or object."""
     import objects
     V = [np.asarray((t if isinstance(t, Image.Image) else objects.texture(t)).convert('RGBA').resize((48, 48), Image.BOX)).reshape(-1, 4) for t in {id(m['tex']) if isinstance(m['tex'], Image.Image) else m['tex']: m['tex'] for m in objects.meshes(name)}.values()]
-    v = np.concatenate(V).astype(float); v = v[v[:, 3] > 200][:, :3] / 255; H = np.array([colorsys.rgb_to_hls(*c) for c in v[:: max(1, len(v) // 6000)]]); h, l, s = H.T; alive_f = s * (1 - np.abs(2 * l - 1))
+    return colors_of_pixels(np.concatenate(V).astype(float))
+def colors_of_pixels(v):
+    """The same three colours from RGBA pixels, of a photo for instance: there, what is big weighs more."""
+    v = v[v[:, 3] > 200][:, :3] / 255; H = np.array([colorsys.rgb_to_hls(*c) for c in v[:: max(1, len(v) // 6000)]]); h, l, s = H.T; alive_f = s * (1 - np.abs(2 * l - 1))
     def peak(w, avoid=None):
         w = w.copy()
         if avoid is not None: w[np.abs((h - avoid + .5) % 1 - .5) < .07] = 0
@@ -100,7 +109,7 @@ def photo(q, side, color=(16, 22, 46)):
             import objects; n, _, z = q[7:].partition('@'); z = [float(v) for v in z.replace('/', ',').split(',')] if z else [-28, 24]
             try: im = objects.on_floor(n, max(160, min(512, side * 3)), color=color, turn=z[0], tilt=(z + [24])[1])
             except ValueError as e: raise SystemExit(f'{e}. Similar: {", ".join(objects.find(n.split("#")[0][:5])[:8]) or "none"}')
-            if n.split('#')[0].split(':')[0] in objects.NO_COLOR: print(f'WARNING {n} comes out gray: pick another object')
+            if objects.re.split('[#:^]', n)[0] in objects.NO_COLOR: print(f'WARNING {n} comes out gray: pick another object')
         else: im = Image.open(q).convert('RGBA'); im = (im, im.getchannel('A'))
         _F[q, side, color] = im; pickle.dump(im, open(p, 'wb'))
     return _F[q, side, color]
@@ -270,7 +279,48 @@ class Screen(Scene):
             if not fits(f['name'], 10, W - p - 14, n): raise DoesNotFit(f'"{f["name"]}" does not fit the band: shorten the name or widen the part')
             s.write_text(q + '.name', X + p + 8, Y, W - p - 14, fh, f['name'], 10); s.mark_id(q, s.zone(X, Y, W, fh, f.get('tip', f['name'])))
 
+    def work_panel(s, p):
+        """The panel that opens under or beside one of the game's to change the parts of something, with the result live in the world.
+        Every measure comes from the modular furniture panel: one outline, tabs outside it held by a long S, drawing, frames, footer."""
+        if s.t['frame']: raise SystemExit('a work panel sits next to a game panel: use theme "game"')
+        import icons; X0, Y0 = p.get('x', 0), p.get('y', 0); W, H, r, top = panel_size(p); T = p['tabs']; I = p.get('items', []); N = p.get('name', 'panel'); v = p.get('preview'); folded = p.get('folded'); BY = H - 53; bottom = top + r * 96 + 6
+        if not 2 <= len(T) <= 7: raise DoesNotFit('a work panel takes 2 to 7 tabs: with more, scroll the tabs in the script and keep one neighbour in sight')
+        if len(I) > 3 * r: raise DoesNotFit(f'{len(I)} items for {3 * r} frames: raise "rows" or send one page, with "page": [1, 2]')
+        if folded and not v: raise SystemExit('"folded" hides the preview: describe it anyway, the arrow needs to know what comes back')
+        M = {(m if isinstance(m, str) else m[0]).split('^')[0].split('#')[0] for m in (v or {}).get('models', [])}
+        if len(M) > 1: print(f'WARNING the drawing shows {len(M)} models ({", ".join(sorted(M))}). A work panel changes ONE object: go on only if they are parts of the same one')
+        ty = [78 + 47 * i + 12 * (i > 0 and bool(T[0].get('all'))) for i in range(len(T))]      # the whole object stands a little apart from its parts
+        if ty[-1] + 50 + 47 > BY: raise DoesNotFit(f'{len(T)} tabs do not fit beside this height: "rows" must grow')
+        def outline(t):
+            f = t.side_curve(t.box(11, 18, 346, BY, 11, arc_top=-8.3, arc_bottom=8.3), 346, 380, ty[0], ty[-1] + 46); t.frame(f, 11, 346); t.plate(t.box(22, 25.5, 335, BY - 6.5, 9, arc_top=-8.3, arc_bottom=8.3), 22, 335)
+            if v and not folded: t.well(t.box(26, 60, 330, 60 + 171, 8), 60, 60 + 171)
+            t.well(t.box(26, top, 330, bottom, 8), top, bottom)
+        t = Shape(W, H); outline(t); s.paste_on(t.image(), X0, Y0)
+        def arrow(turn, side, tone='selected'): q = icons.draw(lambda d: d.polygon([(200, 50), (345, 345), (200, 268), (55, 345)], fill=255)).rotate(turn); return icons.icon(q, side + 14, side + 14, side, tone)
+        def put(name, im, x, y, tip, enabled=True):      # plain picture as a button, with its states
+            n = f'{s.name}_{len(s.J)}'; d = os.path.join(s.folder, 'tex'); states(d, n, im); s.png.update({n + q: os.path.join(d, n + q + '.png') for q in ('', '_d', '_h', '_p')}); s.J.append(_l.button(s._new_id(), _l.R(round(X0 + x), round(Y0 + y), *im.size), n, tip=tip, enabled=enabled)); s.mark_id(name, s.id)
+        title = p['title'] + (': ' + T[p.get('active', 0)]['tip'] if folded and not T[p.get('active', 0)].get('all') else '')
+        if not fits(title, 12, 240, 1): raise DoesNotFit(f'title too long: "{title}"')
+        s.write_text(N + '.title', X0 + 50, Y0 + 32, 257, 24, title, 12, 'c')
+        if v: put(N + '.fold', arrow(180 if folded else 0, 14), 302, 31, 'Show the drawing' if folded else 'Hide the drawing')
+        for i, q in enumerate(T):
+            a = i == p.get('active', 0); e = ts3.texture('74767973' if a else '416d061a').transpose(Image.FLIP_LEFT_RIGHT).copy(); e.paste((0, 0, 0, 0), (0, 0, 8, e.height)); put(f'{N}.tab.{i}', e, 330, ty[i], q['tip'])
+            m = ts3.texture(q['icon']) if q.get('icon') else tab_mask(tuple(q['models']) if q.get('models') else (q['model'],), not q.get('all')); s.image(f'{N}.tab.{i}.icon', icons.icon(m, 34, 34, 27, 'selected' if a else 'light'), X0 + 338, Y0 + ty[i] + 8)
+        if v and not folded:
+            import objects; d, _ = objects.drawing(v['models'], 320, v.get('lit'), v.get('turn', -28), v.get('tilt', 20)); b = d.getbbox(); d = d.crop(b); k = min(158 / d.height, 170 / d.width); k = max(k, min(136 / d.height, 284 / d.width)); k = min(1, k); d = d.resize((round(d.width * k), round(d.height * k)), Image.LANCZOS)
+            s.image(N + '.preview', d, X0 + (178 - d.width / 2 if d.width > 170 else 318 - d.width), Y0 + (226 - d.height if d.width > 170 else 66 + (159 - d.height) / 2)); s.write_text(N + '.part', X0 + 36, Y0 + 66, 120, 20, v['text'], 10)
+        fr = {}
+        for on in (False, True): q = Shape(104, 104); q.picture_frame(8, 8, 88, on); fr[on] = q.image()
+        for i, q in enumerate(I):
+            x, y = 30 + 96 * (i % 3), top + 2 + 96 * (i // 3); put(f'{N}.item.{i}', fr[bool(q.get('selected'))], x, y, q['name']); s.object_(f'{N}.item.{i}.photo', q['photo'], X0 + x + 13, Y0 + y + 13, 78, 78, pe=False)
+        if not I: s.write_text(N + '.empty', X0 + 50, Y0 + top + 20, 256, bottom - top - 40, p.get('empty', 'Nothing here yet'), 10, 'c', s.t['soft'])
+        x = 34
+        for q in p.get('actions', []): e = icons.icon(ts3.texture(ICON.get(q['icon'], q['icon'])), 30, 30, 20, 'selected'); put(f'{N}.{q["name"]}', e if q.get('enabled', True) else disabled(e), x, bottom + 5, q['tip'], q.get('enabled', True)); x += 36
+        if p.get('page') and p['page'][1] > 1:
+            n, m = p['page']; put(N + '.previous', arrow(90, 12) if n > 1 else disabled(arrow(90, 12)), 232, bottom + 7, 'Previous', n > 1); s.write_text(N + '.page', X0 + 258, Y0 + bottom + 9, 42, 22, f'{n}/{m}', 10, 'c'); put(N + '.next', arrow(-90, 12) if n < m else disabled(arrow(-90, 12)), 300, bottom + 7, 'Next', n < m)
+
     def part(s, p, scenery=None):
+        if p.get('frame') == 'work panel': return s.work_panel(p)
         id, w0, h0, stretch, A, x_, check_button, _ = FRAMES[p.get('frame', 'dialog')]
         if p.get('frame') == 'golden' and s.t['frame']: raise SystemExit('the golden frame has its own color: use theme "game" on it, or pick "dialog with check" to change the color')
         w, h, x, y = p.get('w', w0), p.get('h', h0), p.get('x', 0), p.get('y', 0)
@@ -290,6 +340,17 @@ class Screen(Scene):
         json.dump(s.ids, open(os.path.join(s.folder, 'ids.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False); import re
         open(os.path.join(s.folder, 'Ids.cs'), 'w', encoding='utf-8').write('// Generated by the factory. Names come from the screen description.\npublic static class Ids_' + re.sub(r'\W', '_', s.name) + '\n{\n' + ''.join(f'    public const uint k_{re.sub(chr(92) + "W", "_", n)} = {i};\n' for n, i in s.ids.items() if isinstance(i, str)) + '}\n'); return super().save()
 
+ICON = {'trash': '61451b37', 'folder': '0de16a4e'}
+def disabled(im): a = np.asarray(im).astype(float); return Image.fromarray(np.dstack([np.broadcast_to(hx('5f7199'), a[..., :3].shape), a[..., 3] * .75]).astype(np.uint8), 'RGBA')
+def panel_size(p):
+    """(width, height, rows of frames, top of the frames) of a work panel. Folding the drawing gives one more row and a shorter panel."""
+    v, folded = p.get('preview'), p.get('folded'); r = p.get('rows', 3) + bool(v and folded); top = 60 if folded or not v else 239; return 412, top + r * 96 + 6 + 52 + 53, r, top
+def tab_mask(models, front=False):
+    """White pictogram of a model with its inner lines cut out, for a tab. front = seen straight on, clearer for a single part. Kept on disk."""
+    import hashlib, objects; f = ts3.output('photos', 'cache', 'tab3_' + hashlib.md5(repr((models, front)).encode()).hexdigest() + '.png')
+    if not os.path.exists(f): objects.drawing(list(models), 150, None, *((0, 12) if front else (-28, 20)))[1].save(f)
+    return Image.open(f).convert('L')
+
 def LIGHT_TONES(t):
     """The game's white area in the theme skin: the lightest plate color."""
     c = t['sheet'][1][-1]; return ([0, 1], [t['sheet'][1][-2], c])
@@ -298,7 +359,7 @@ def build(d, folder, before=None):
     """d = the description (dict). before(c) = your function that draws scenery between the first part's frame and the content."""
     for f in ('drawing.png', 'drawing.package'):      # if this description is refused, the previous drawing must not pass for the new one
         f = os.path.join(folder, f); os.path.exists(f) and os.remove(f)
-    P = d['parts']; tam = lambda p: (p.get('x', 0) + p.get('w', FRAMES[p.get('frame', 'dialog')][1]), p.get('y', 0) + p.get('h', FRAMES[p.get('frame', 'dialog')][2]))
+    P = d['parts']; tam = lambda p: (p.get('x', 0) + panel_size(p)[0], p.get('y', 0) + panel_size(p)[1]) if p.get('frame') == 'work panel' else (p.get('x', 0) + p.get('w', FRAMES[p.get('frame', 'dialog')][1]), p.get('y', 0) + p.get('h', FRAMES[p.get('frame', 'dialog')][2]))
     c = Screen(d['name'], folder, max(tam(p)[0] for p in P) + 4, max(tam(p)[1] for p in P) + 4, int(str(d.get('id', '0x7E570000')), 0), d.get('theme', 'game'))
     for i, p in enumerate(P): c.part(p, before if i == 0 else None)
     c.save(); return c
@@ -315,6 +376,11 @@ def self_test():
     for w in range(300, 420, 12):      # name at the width limit: the factory must never create a defect itself
         with tempfile.TemporaryDirectory() as d:
             build({'name': 'limit', 'parts': [{'frame': 'window', 'w': w + 60, 'h': 420, 'blocks': [{'kind': 'grid', 'name': 'p', 'columns': 2, 'items': [{'name': n, 'value': '§18 to §54'} for n in ('Flaming Fruits', 'Fruit of Life', 'Fig', 'Leek')]}]}]}, d); r = [x for x in finish.spacing(check.open_package(os.path.join(d, 'drawing.package'))) if 'touch' in x or 'same line' in x]; assert not r, (w, r)
+    W = {'frame': 'work panel', 'title': 'Chair', 'active': 1, 'tabs': [{'model': 'chairDiningQuaint', 'tip': 'Whole', 'all': True}, {'model': 'chairDiningQuaint^.57/9', 'tip': 'Back'}], 'preview': {'models': ['chairDiningQuaint'], 'text': 'Back'}, 'items': [{'photo': 'object:chairDiningQuaint^.57/9', 'name': 'Quaint', 'selected': True}]}
+    for q in ({}, {'folded': True}, {'items': []}):
+        with tempfile.TemporaryDirectory() as d: build({'name': 'wp', 'parts': [dict(W, **q)]}, d); r = check.open_package(os.path.join(d, 'drawing.package')); assert not check.errors_in(r), check.errors_in(r)
+    try: Screen('x', tempfile.gettempdir(), 412, 640).work_panel(dict(W, items=W['items'] * 10)); assert 0
+    except DoesNotFit: pass
     try: Screen('x', tempfile.gettempdir(), 90, 90).b_grid({'name': 'p', 'items': I}, 0, 0, 90, 90); assert 0
     except DoesNotFit: pass
     with tempfile.TemporaryDirectory() as d:
@@ -329,7 +395,7 @@ if __name__ == '__main__':
     elif a == ['frames']:
         S = Image.new('RGB', (1500, 1260), (150, 160, 170)); d = ImageDraw.Draw(S)
         for i, (n, (id, w, h, e, A, *_, u)) in enumerate(FRAMES.items()):
-            im = ts3.stretch(ts3.texture(id), w, h); D = ImageDraw.Draw(im); [D.rectangle([q[0], q[1], q[0] + q[2], q[1] + q[3]], outline=(230, 40, 40, 255), width=4) for q in A or [usable_area(im)]]; im.thumbnail((285, 270)); x, y = i % 5 * 298 + 6, i // 5 * 312 + 4; S.paste(im, (x, y + 28), im); d.text((x, y), f'{n}: {u}', fill=(11, 36, 110), font=check._font(9)); d.text((x, y + 14), f'{w}x{h}' + ('' if e else ', scales evenly only'), fill=(40, 50, 90), font=check._font(9))
+            im = ts3.stretch(ts3.texture(id), w, h); D = ImageDraw.Draw(im); [D.rectangle([q[0], q[1], q[0] + q[2], q[1] + q[3]], outline=(230, 40, 40, 255), width=4) for q in A or [usable_area(im)]]; im.thumbnail((285, 270)); x, y = i % 5 * 298 + 6, i // 5 * 312 + 4; S.paste(im, (x, y + 28), im); d.text((x, y), f'{n} ({id}): {u}', fill=(11, 36, 110), font=check._font(9)); d.text((x, y + 14), f'{w}x{h}' + ('' if e else ', scales evenly only'), fill=(40, 50, 90), font=check._font(9))
         p = ts3.output('sheets', 'frames.png'); S.save(p); print('saved to', p)
     elif a[:1] == ['theme'] and len(a) > 1: print(colors_of_place(a[1]))
     elif len(a) == 2: c = build(json.load(open(a[0], encoding='utf-8')), a[1]); print('done:', os.path.join(a[1], 'drawing.png'), f'({len(c.ids)} named windows in ids.json)')

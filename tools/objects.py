@@ -3,10 +3,11 @@
   python tools/objects.py find apple,grocery           model names containing the word (in English)
   python tools/objects.py photo apple#foodWhole [side] PNG photo with transparent background (#state and :material are optional)
   python tools/objects.py sheet apple,garlic,...       several photos on one sheet, with the name below
+  python tools/objects.py study mausoleum              ONE sheet with everything about a place or object: views, close-ups, colours, materials, theme
   python tools/objects.py place groceryGreekRevival    photo and textures of a building, to take colours and materials from
   python tools/objects.py table Ingredients            column names and 3 sample rows
   python tools/objects.py table Ingredients show=Name,Price [Field=v]   every row, only those columns
-  Pose: apple@-90/6 (turn/tilt), in photo and sheet
+  Pose: apple@-90/6 (turn/tilt), in photo and sheet. Part of an object: chairDiningClub^-1/.40 (between heights, in metres) or ^-1/9/-9/-.13 (and depths)
 
 The first time it reads every package and keeps an index in the "game" folder (about a minute).
 For previews and reference. Inside the game, use UIManager.GetThumbnailImage: it takes the photo itself.
@@ -113,8 +114,31 @@ def model_(name):
     n, _, L = index_(); name = re.split('[#:]', name)[0]
     return next(((q, x) for q in [ts3.fnv64(name)] + [q for q, w in n.items() if w.lower() == name.lower()] for x in [data(MODL, L.get(q, q))] if x), (0, None))
 
+def _above(P, y, ax=1):
+    """What is left of the meshes above height y, cut clean: triangles that cross it are trimmed, not dropped."""
+    O = []
+    for p in P:
+        K = [k for k in ('pos', 'uv', 'nrm') if p.get(k) is not None]; V = {k: list(p[k]) for k in K}; T = []
+        for t in p['tri']:
+            q = []
+            for i in range(3):
+                a, b = int(t[i]), int(t[(i + 1) % 3]); ya, yb = V['pos'][a][ax] - y, V['pos'][b][ax] - y
+                if ya >= 0: q.append(a)
+                if ya * yb < 0: f = ya / (ya - yb); [V[k].append(V[k][a] + (V[k][b] - V[k][a]) * f) for k in K]; q.append(len(V['pos']) - 1)
+            T += [(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)]
+        if T: O.append(dict(p, tri=np.array(T), **{k: np.array(V[k]) for k in K}))
+    return O
+def slice_(P, lo, hi, ax=1):
+    m = np.ones(3); m[ax] = -1; flip = lambda P: [dict(p, pos=p['pos'] * m) for p in P]; return flip(_above(flip(_above(P, lo, ax)), -hi, ax))
+
 def meshes(name):
-    """Parts of a model: vertices, uv, triangles and texture. name = model[#state][:material]"""
+    """Parts of a model: vertices, uv, triangles and texture. name = model[#state][:material][^low/high[/back/front]]
+    ^low/high keeps only what is between those heights, in metres: chairDiningQuaint^.5/9 is the back of the chair above the seat.
+    /back/front also cuts in depth, for a part that goes down to the floor: the back of a chair with its rear legs."""
+    if '^' in name:
+        name, _, z = name.partition('^'); lo, hi, *q = map(float, z.split('/')); P = slice_(meshes(name), lo, hi); P = slice_(P, *q, 2) if q else P
+        if not P: raise ValueError(f'nothing of {name} between {lo} and {hi} metres; its height is {size_of(name)[1]:.2f}')
+        return P
     m = re.match(r'([^#:]+)(?:#([^:]+))?(?::(.+))?$', name); model, geo, mat = m.groups(); n, _, L = index_(); owner, b = model_(model)
     if not b: raise ValueError('model not found: ' + model + '. Either the name is wrong (search with "find") or it is from an expansion that is not installed')
     R = _R(b); lods = []
@@ -245,14 +269,14 @@ def _smudge(a, radius):
     for ax in (0, 1, 0, 1): c = np.cumsum(np.pad(a, [(r + 1, r) if q == ax else (0, 0) for q in (0, 1)], mode='edge'), ax, dtype=float); n = a.shape[ax]; a = (np.take(c, range(2 * r + 1, n + 2 * r + 1), ax) - np.take(c, range(n), ax)) / (2 * r + 1)
     return a
 
-def render(P, side=256, turn=-28, tilt=24, lighting=1.0, margin=.04, shadow=.55, picture_frame=None):
+def render(P, side=256, turn=-28, tilt=24, lighting=1.0, margin=.04, shadow=.55, picture_frame=None, buffers=False):
     """Draws meshes already in place: light from above and left, own shadow and darkening where one thing touches another.
     picture_frame = (x0, y0, x1, y1) in metres, on screen, so several photos come out at the same scale."""
     S = side * 2; R = _rotate(0, tilt) @ _rotate(turn)
     U = [p['pos'] @ R.T for p in P]; J = np.vstack([u[p['tri'].ravel()] for u, p in zip(U, P)]); mn, mx = J.min(0), J.max(0)
     if picture_frame: mn[:2], mx[:2] = picture_frame[:2], picture_frame[2:]
     e = S * (1 - 2 * margin) / max(mx[0] - mn[0], mx[1] - mn[1], 1e-6); cx, cy = (mn + mx)[:2] / 2
-    Z = np.full((S, S), -1e9); C = np.zeros((S, S, 3)); K = np.zeros((S, S)); L = np.array([-.45, .72, .53]); L = L / np.linalg.norm(L)
+    Z = np.full((S, S), -1e9); C = np.zeros((S, S, 3)); K = np.zeros((S, S)); G = np.zeros((S, S, 3)); I = np.full((S, S), -1); L = np.array([-.45, .72, .53]); L = L / np.linalg.norm(L)
     for u, p in zip(U, P):
         T = p['tex'] if isinstance(p['tex'], Image.Image) else texture(p['tex']); T = T.convert('RGBA'); t = max(1, max(T.size) // 1024); T = np.asarray(T if t == 1 else T.resize((T.width // t, T.height // t), 1)).astype(float); th, tw = T.shape[:2]; X = np.stack([(u[:, 0] - cx) * e + S / 2, S / 2 - (u[:, 1] - cy) * e], 1); N = p.get('nrm'); N = N @ R.T if N is not None else None
         for tri in p['tri']:
@@ -268,7 +292,8 @@ def render(P, side=256, turn=-28, tilt=24, lighting=1.0, margin=.04, shadow=.55,
             if not ok.any(): continue
             n = W @ N[tri] if N is not None else np.broadcast_to(np.cross(u[tri[1]] - u[tri[0]], u[tri[2]] - u[tri[0]]), (len(W), 3)); n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); n = np.where(n[:, 2:3] < 0, n * [1, 1, -1], n)
             l = (.62 + .62 * np.clip(n @ L, 0, 1) + .10 * np.clip(n[:, 1], 0, 1)) * lighting; br = np.clip(n @ (L + [0, 0, 1]) / np.linalg.norm(L + [0, 0, 1]), 0, 1) ** 34 * 26
-            C[sy[ok], sx[ok]] = (color[:, :3] * l[:, None] + br[:, None])[ok]; Z[sy[ok], sx[ok]] = z[ok]; K[sy[ok], sx[ok]] = 1
+            C[sy[ok], sx[ok]] = (color[:, :3] * l[:, None] + br[:, None])[ok]; Z[sy[ok], sx[ok]] = z[ok]; K[sy[ok], sx[ok]] = 1; G[sy[ok], sx[ok]] = n[ok]; I[sy[ok], sx[ok]] = p.get('id', 0)
+    if buffers: return Z * e, G, K > 0, I      # depth in points, normal, covered, which part
     # contact darkening: what is behind or under a close neighbour gets less light
     if shadow and len(P) > 1:
         q = np.where(K > 0, Z, np.nan); f0, f1 = np.nanmin(q), np.nanmax(q); q = np.where(K > 0, (Z - f0) / max(1e-9, f1 - f0), 0); depth = f1 - f0; o = np.zeros_like(q)
@@ -280,6 +305,32 @@ def render(P, side=256, turn=-28, tilt=24, lighting=1.0, margin=.04, shadow=.55,
         d = _smudge(d, S / 200); C = C * (1 - shadow * np.clip(o * 1.15 + d * .55, 0, 1))[..., None]
     im = np.dstack([C * K[..., None], K * 255]).reshape(side, 2, side, 2, 4).mean((1, 3)); al = im[..., 3:] / 255; im[..., :3] = np.where(al > 0, im[..., :3] / np.maximum(al, 1e-6), 0)
     return Image.fromarray(np.clip(im, 0, 255).round().astype(np.uint8), 'RGBA')
+
+def drawing(models, side=300, lit=None, turn=-28, tilt=20):
+    """The blue line drawing of the game's own diagrams, made from real models: navy outline, pale blue faces, the part being changed lit up.
+    models = list of 'model' or (model, x, y, z, turn) in metres; without a position they stand side by side. lit = index, 'all' or None.
+    Returns (image, mask of the faces without the lines). The mask makes a tab icon: icons.icon(mask, ...)."""
+    from PIL import ImageFilter
+    from sculptor import hx, ramp
+    P = []; x = 0
+    for k, m in enumerate(models):
+        if isinstance(m, str): n, t, _ = (*pose(m)[:2], 0) if '@' in m else (m, 0, 0); s = size_of(n); w = abs(np.cos(np.radians(t))) * s[0] + abs(np.sin(np.radians(t))) * s[2]; q = (n, x + w / 2, s[1] / 2, 0, t); x += w * 1.18
+        else: q = (*m, *(0,) * (5 - len(m)))
+        P += [dict(r, id=k) for r in place(*q)]
+    Z, N, K, I = render(P, side, turn, tilt, margin=.09, buffers=True); S = side * 2; E = ~K & False
+    for ax in (0, 1):      # a line where the depth jumps, the surface folds or another part begins
+        for step in (1, -1): r = lambda a: np.roll(a, step, ax); E |= K & (~r(K) | (I != r(I)) | (Z - r(Z) > S / 70) | ((N * r(N)).sum(-1) < .72) & (Z >= r(Z)))
+    e = Image.fromarray((E * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)); e = np.asarray(e.filter(ImageFilter.GaussianBlur(.7)), float) / 255; e = np.clip(e * 1.25, 0, 1)
+    l = np.clip(N @ (np.array([-.45, .72, .53]) / .999), 0, 1); on = K & (I == lit) if isinstance(lit, int) else K & (lit == 'all')
+    face = np.where(on[..., None], ramp(l, [0, .5, 1], ['a9d8fb', 'd5f1ff', 'f4fdff']), ramp(l, [0, .5, 1], ['6f8bd6', '8fa9e8', 'b9cdf8'])); line = np.where(on[..., None], hx('0b469f'), hx('1c2f7c'))
+    c = face * (1 - e[..., None]) + line * e[..., None]; im = Image.fromarray(np.dstack([c.clip(0, 255), K * 255]).astype(np.uint8), 'RGBA')
+    if on.any():
+        m = Image.fromarray((on * 255).astype(np.uint8)); g = Image.new('RGBA', im.size)
+        for r, color, k in ((S / 34, (70, 205, 255), 1.5), (S / 110, (225, 250, 255), 1.6)): a = m.filter(ImageFilter.GaussianBlur(r)).point(lambda v, k=k: min(255, round(v * k))); h = Image.new('RGBA', im.size, color); h.putalpha(a); g.alpha_composite(h)
+        g.alpha_composite(im); im = g
+    # icon mask: thin legs grow until they read at 27 points, and only a line well inside a face is cut out
+    k = Image.fromarray((K * 255).astype(np.uint8)); w = 2 * (S // 100) + 1; inner = np.asarray(k.filter(ImageFilter.MinFilter(w + 4)), float) / 255; cut_ = np.asarray(Image.fromarray((E * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(w)), float) / 255
+    k = np.asarray(k.filter(ImageFilter.MaxFilter(w)), float) * (1 - inner * cut_); return im.resize((side, side), Image.LANCZOS), Image.fromarray(k.astype(np.uint8)).resize((side, side), Image.LANCZOS)
 
 def scene(floor, things, side=1500, tilt=33, lighting=1.3, wall=()):
     """A whole place seen from the front (room, shop, workshop), with a contact shadow on each object.
@@ -305,6 +356,26 @@ def scene(floor, things, side=1500, tilt=33, lighting=1.3, wall=()):
     im.alpha_composite(photo_(T, lighting)); b = im.getbbox(); e = side / (2 * r); tops = {n: (np.array(v) @ R.T)[:2] for n, v in O.items()}
     return im.crop(b), {n: (float((v[0] - Q[0]) * e - b[0]), float((Q[3] - v[1]) * e - b[1])) for n, v in tops.items()}, lambda n: photo_(S[n], lighting).crop(b)
 
+def _view(a): return photo(a[0], a[1], a[2], a[3], 1.15)
+def study(name, folder):
+    """One sheet to understand a place or object before turning it into a screen: views, close-ups, colours by how much they show, materials."""
+    import factory; J = [(name, 900, 0, 6), (name, 620, -35, 14), (name, 620, 145, 14)]; meshes(name)
+    if __name__ == '__main__':
+        with Pool(3) as p: A, B, C = p.map(_view, J)
+    else: A, B, C = map(_view, J)
+    if re.split('[#:^]', name)[0] in NO_COLOR: print('WARNING part of it comes out grey: its textures are not in this install. Take the shapes from it and the colours from another place')
+    b = A.getbbox(); w, h = b[2] - b[0], b[3] - b[1]; cx = (b[0] + b[2]) / 2; q = min(w, h) * .5; S = Image.new('RGB', (1840, 1330), (176, 206, 238)); d = ImageDraw.Draw(S)
+    S.paste(A, (0, 0), A); S.paste(B, (910, 0), B); C = C.resize((300, 300), Image.LANCZOS); S.paste(C, (1530, 20), C)
+    for k, (t, y) in enumerate((('close-up: ground', b[3] - q * .72), ('close-up: middle', (b[1] + b[3] - q * .72) / 2), ('close-up: top', b[1]))): z = A.crop((int(cx - q / 2), int(y), int(cx + q / 2), int(y + q * .72))).resize((440, 317), Image.LANCZOS); S.paste(z, (910 + 0 if k == 0 else 1370 if k == 1 else 910, 640 if k < 2 else 990), z); d.text(((910, 1370, 910)[k], (626, 626, 976)[k]), t, fill=(11, 36, 110))
+    v = np.concatenate([np.asarray(i).reshape(-1, 4) for i in (A, B)]); v = v[v[:, 3] > 200]; g = Image.fromarray(v[: len(v) // 400 * 400, :3].reshape(-1, 400, 3)).quantize(10, Image.MEDIANCUT); P = g.getpalette(); n = len(v); L = sorted(((c / n, tuple(P[3 * i:3 * i + 3])) for c, i in g.getcolors()), reverse=True)
+    for k, (f, c) in enumerate(L): x = 10 + k * 89; d.rectangle([x, 915, x + 82, 985], fill=c); d.text((x, 988), '%02x%02x%02x  %d%%' % (*c, round(f * 100)), fill=(11, 36, 110))
+    T = {}
+    for m in meshes(name):
+        a, b_, c = (m['pos'][m['tri'][:, i]] for i in range(3)); k = m['tex'] if isinstance(m['tex'], int) else id(m['tex']); T.setdefault(k, [0, m['tex']])[0] += np.linalg.norm(np.cross(b_ - a, c - a), axis=1).sum()
+    for k, (s, t) in enumerate([q for q in sorted(T.values(), key=lambda q: -q[0]) if (q[1] if isinstance(q[1], Image.Image) else texture(q[1])).width >= 32][:4]): t = (t if isinstance(t, Image.Image) else texture(t)).convert('RGB'); t.thumbnail((210, 290)); S.paste(t, (10 + k * 222, 1020))
+    p = os.path.join(folder, re.sub(r'\W', '_', name) + '_study.png'); S.save(p); t = factory.colors_of_pixels(v.astype(float)); print('saved to', p); print('size in metres:', ' x '.join(f'{q:.1f}' for q in size_of(name)), '| theme, already readable:', str(t).replace("'", '"'))
+    print('now write 4 to 6 signs that make it recognisable and give each one a job on the screen (guide/2-screens.md, Creative)'); return p
+
 def table(name, filters=()):
     """Rows of a game XML table as dictionaries."""
     b = data(ts3.XML, ts3.fnv64(name)); t = b.decode('utf-8', 'replace') if b else ''; rows = [dict(re.findall(r'<([\w.]+)>([^<]*)</', l)) for l in re.findall(r'<(\w+)>\s*(?=<\w+>[^<]*</)(.*?)</\1>', t, re.S) for l in l[1:]]
@@ -314,7 +385,7 @@ def pose(n):
     """'FishTuna@-90/6' -> (name, turn, tilt)."""
     n, _, z = n.partition('@'); z = [float(v) for v in z.split('/')] if z else [-28, 24]; return n, z[0], (z + [24])[1]
 def _safe(a):
-    try: q = pose(a[0]); f = photo(q[0], a[1], *q[1:]); return a[0], 'comes out grey, no colour saved in the model: pick another object' if q[0].split('#')[0].split(':')[0] in NO_COLOR else f
+    try: q = pose(a[0]); f = photo(q[0], a[1], *q[1:]); return a[0], 'comes out grey, no colour saved in the model: pick another object' if re.split('[#:^]', q[0])[0] in NO_COLOR else f
     except Exception as e: return a[0], str(e)
 def sheet(names, side=160, columns=8):
     index_()
@@ -337,6 +408,7 @@ if __name__ == '__main__':
         for w in a[0].split(','): L = find(w.strip()); print('%s: %d' % (w, len(L))); print('  ' + ', '.join(L[:60]))
     elif c == 'photo' and a: q = pose(a[0]); a[0] = q[0]; photo(q[0], int(a[1]) if len(a) > 1 else 512, *q[1:]).save(file_(a[0])); print('saved to', file_(a[0]), *(['- WARNING: no colour saved in the model, comes out grey. Pick another object'] if NO_COLOR else []))
     elif c == 'sheet' and a: p = os.path.join(folder, 'sheet.png'); sheet(a[0].split(',')).save(p); print('saved to', p)
+    elif c == 'study' and a: study(a[0], folder)
     elif c == 'place' and a:
         photo(a[0], 1000, 30, 14).save(file_(a[0])); print('saved to', file_(a[0])); T = {m['tex'] for m in meshes(a[0]) if isinstance(m['tex'], int)}; S = Image.new('RGB', (4 * 260, (len(T) + 3) // 4 * 280), (40, 44, 60)); d = ImageDraw.Draw(S)
         for i, t in enumerate(sorted(T)): f = texture(t).convert('RGB'); f.thumbnail((256, 256)); S.paste(f, (i % 4 * 260, i // 4 * 280)); d.text((i % 4 * 260 + 3, i // 4 * 280 + 262), index_()[0].get(t, hex(t))[-40:], fill='white')

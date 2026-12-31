@@ -41,6 +41,7 @@ screen: ClassSchedule
 
 ## Options
 asked: 2, both
+based on: Newspaper, ClutterMagazines
 A: faithful; screen ClassSchedule; shape single window; bet: everything about a title on one page, and it is easy to compare prices; it loses: covers become small pictures
 B: immersive; screen Enrollment; shape scene; bet: you recognize a magazine by its cover, as on a real stand, and mailing the slip is the confirmation; it loses: it shows six titles at a time
 
